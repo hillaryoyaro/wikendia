@@ -2,50 +2,33 @@
 
 import { redirect } from "next/navigation";
 
+import { readForm } from "@/lib/utils/form";
 import { resetPasswordSchema } from "../schemas/auth.schema";
-
-import {
-  resetUserPassword,
-} from "../services/password.service";
-
-import type { ResetPasswordState } from "../types";
+import { resetUserPassword } from "../services/password.service";
+import type { AuthActionState } from "../types";
 
 export async function resetPassword(
-  _previousState: ResetPasswordState,
+  _prev: AuthActionState,
   formData: FormData
-): Promise<ResetPasswordState> {
-  const parsed = resetPasswordSchema.safeParse({
-    token: formData.get("token"),
-    password: formData.get("password"),
-    confirmPassword: formData.get("confirmPassword"),
-  });
+): Promise<AuthActionState> {
+  const parsed = resetPasswordSchema.safeParse(
+    readForm(formData, ["token", "password", "confirmPassword"] as const)
+  );
 
   if (!parsed.success) {
-    return {
-      success: false,
-      errors: parsed.error.flatten().fieldErrors,
-    };
+    return { success: false, errors: parsed.error.flatten().fieldErrors };
   }
 
   try {
-    const reset = await resetUserPassword(
-      parsed.data.token,
-      parsed.data.password
-    );
-
-    if (!reset) {
+    const ok = await resetUserPassword(parsed.data.token, parsed.data.password);
+    if (!ok) {
       return {
         success: false,
-        errors: {
-          token: [
-            "This password reset link is invalid or has expired.",
-          ],
-        },
+        errors: { token: ["This password reset link is invalid or has expired."] },
       };
     }
   } catch (error) {
     console.error("Reset password error:", error);
-
     return {
       success: false,
       errors: {},

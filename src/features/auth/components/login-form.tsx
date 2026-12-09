@@ -1,0 +1,101 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signIn } from "next-auth/react";
+
+import { getSafeRedirect } from "@/lib/utils/safe-redirect";
+import { AuthAlert } from "./auth-alert";
+import { AuthDivider } from "./auth-divider";
+import { AuthField } from "./auth-field";
+import { AuthSubmitButton } from "./auth-submit-button";
+import { GoogleButton } from "./google-button";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  CredentialsSignin: "Invalid email or password.",
+  OAuthAccountNotLinked:
+    "This email is already registered with a password. Log in with your email and password instead.",
+};
+const DEFAULT_ERROR = "Something went wrong. Please try again.";
+
+export const LoginForm = () => {
+  const router = useRouter();
+  const params = useSearchParams();
+
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const urlError = params.get("error");
+  const message = error ?? (urlError ? (ERROR_MESSAGES[urlError] ?? DEFAULT_ERROR) : null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+
+    const form = new FormData(event.currentTarget);
+    const callbackUrl = getSafeRedirect(params.get("callbackUrl"), window.location.origin);
+
+    const result = await signIn("credentials", {
+      email: String(form.get("email") ?? "").trim().toLowerCase(),
+      password: String(form.get("password") ?? ""),
+      redirect: false,
+    });
+
+    if (result?.error) {
+      setError(ERROR_MESSAGES[result.error] ?? DEFAULT_ERROR);
+      setPending(false);
+      return;
+    }
+
+    router.push(callbackUrl);
+    router.refresh(); // re-runs the server Navbar so the menu shows the new user
+  }
+
+  return (
+    <div>
+      <div className="mt-4 space-y-2">
+        {params.get("registered") && (
+          <AuthAlert variant="success">Account created. Log in to continue.</AuthAlert>
+        )}
+        {params.get("passwordReset") === "success" && (
+          <AuthAlert variant="success">Your password was updated. Log in with the new one.</AuthAlert>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <AuthField
+          id="login-email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+        />
+        <AuthField
+          id="login-password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Your password"
+        />
+
+        <div className="text-right">
+          <a href="/forgot-password" className="text-sm font-medium text-brand-600 hover:underline">
+            Forgot password?
+          </a>
+        </div>
+
+        {message && <AuthAlert>{message}</AuthAlert>}
+
+        <AuthSubmitButton pending={pending} pendingLabel="Logging in...">
+          Log in
+        </AuthSubmitButton>
+      </form>
+
+      <AuthDivider />
+      <GoogleButton />
+    </div>
+  );
+};

@@ -1,53 +1,41 @@
-
 "use server";
 
+import { after } from "next/server";
+
+import { readForm } from "@/lib/utils/form";
 import { forgotPasswordSchema } from "../schemas/auth.schema";
 import { findUserByEmail } from "../services/auth.service";
+import { sendPasswordResetEmail } from "../services/auth-email.service";
 import { createPasswordResetToken } from "../services/password.service";
-import { sendPasswordResetEmail } from "../services/verification.service";
-
-import type { ForgotPasswordState } from "../types";
+import type { AuthActionState } from "../types";
 
 export async function forgotPassword(
-  _previousState: ForgotPasswordState,
+  _prev: AuthActionState,
   formData: FormData
-): Promise<ForgotPasswordState> {
-  const parsed = forgotPasswordSchema.safeParse({
-    email: formData.get("email"),
-  });
+): Promise<AuthActionState> {
+  const parsed = forgotPasswordSchema.safeParse(readForm(formData, ["email"] as const));
 
   if (!parsed.success) {
-    return {
-      success: false,
-      errors: parsed.error.flatten().fieldErrors,
-    };
+    return { success: false, errors: parsed.error.flatten().fieldErrors };
   }
 
-  try {
-    const user = await findUserByEmail(parsed.data.email);
+  const { email } = parsed.data;
 
-    // Only send a reset email when the account has an email address.
-    if (user?.email) {
+  // Runs after the response, so timing never reveals whether the account exists.
+  after(async () => {
+    try {
+      const user = await findUserByEmail(email);
+      if (!user?.email) return;
       const token = await createPasswordResetToken(user.id);
-
       await sendPasswordResetEmail(user.email, token);
+    } catch (error) {
+      console.error("Forgot password error:", error);
     }
+  });
 
-    // Do not reveal whether the account exists.
-    return {
-      success: true,
-      errors: {},
-      message:
-        "If an account exists with that email, password reset instructions will be sent shortly.",
-    };
-  } catch (error) {
-    console.error("Forgot password error:", error);
-
-    return {
-      success: false,
-      errors: {},
-      message:
-        "We could not process your request. Please try again later.",
-    };
-  }
+  return {
+    success: true,
+    errors: {},
+    message: "If an account exists with that email, we've sent password reset instructions.",
+  };
 }

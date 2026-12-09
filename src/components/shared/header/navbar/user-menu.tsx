@@ -1,24 +1,17 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronDown,
-  LogIn,
-  Menu,
-  UserCircle,
-  UserPlus,
-} from "lucide-react";
+import { signOut } from "next-auth/react";
+import { Menu } from "lucide-react";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
 import {
   Sheet,
   SheetContent,
@@ -27,391 +20,162 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { getUserMenuSections, type MenuEntry } from "@/config/navigation.config";
+import type { AuthUser } from "@/features/auth/types";
+import { UserAvatar } from "./user-avatar";
 
-type UserMenuProps = {
-  isAuthenticated?: boolean;
-  userName?: string | null;
-};
+/* ========================= SHARED STYLES ========================= */
 
-export function UserMenu({
-  isAuthenticated = false,
-  userName,
-}: UserMenuProps) {
+const TRIGGER_CLASS =
+  "inline-flex items-center gap-3 rounded-full border border-ink-200 bg-surface py-1.5 pl-3.5 pr-1.5 text-ink-700 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30";
+
+const ROW_BASE = "w-full cursor-pointer text-left text-sm transition";
+
+const weight = (entry: MenuEntry) =>
+  entry.type === "link" && entry.strong
+    ? "font-semibold text-ink-900"
+    : "font-normal text-ink-700";
+
+const handleSignOut = () => signOut({ callbackUrl: "/" });
+
+/* ========================= SHARED PIECES ========================= */
+
+const TriggerContent = ({ user }: { user: AuthUser | null }) => (
+  <>
+    <Menu className="h-4 w-4" aria-hidden="true" />
+    <UserAvatar user={user} className="h-8 w-8" />
+  </>
+);
+
+const Identity = ({ user }: { user: AuthUser }) => (
+  <div className="flex items-center gap-3">
+    <UserAvatar user={user} className="h-11 w-11" />
+    <div className="min-w-0">
+      <p className="truncate text-sm font-semibold text-ink-900">{user.name ?? "My account"}</p>
+      <p className="truncate text-xs text-ink-500">{user.email}</p>
+    </div>
+  </div>
+);
+
+/* ========================= MAIN ========================= */
+
+export const UserMenu = ({ user }: { user: AuthUser | null }) => {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sections = getUserMenuSections(user);
+
   return (
     <div className="flex items-center">
-      {/* =====================================================
-          DESKTOP
-          ===================================================== */}
-
+      {/* ---------- DESKTOP: dropdown ---------- */}
       <div className="hidden md:block">
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={
-              <button
-                type="button"
-                aria-label="Open account menu"
-                className="
-                  inline-flex
-                  items-center
-                  gap-2
-                  rounded-full
-                  border
-                  border-ink-200
-                  bg-surface
-                  px-3
-                  py-2
-                  text-sm
-                  font-semibold
-                  text-ink-900
-                  transition
-                  hover:bg-ink-100
-                  focus:outline-none
-                  focus:ring-2
-                  focus:ring-brand-500/30
-                "
-              >
-                <UserCircle className="h-5 w-5" />
-
-                <span className="max-w-32 truncate">
-                  {isAuthenticated
-                    ? userName || "Account"
-                    : "Account"}
-                </span>
-
-                <ChevronDown className="h-4 w-4 text-ink-500" />
-              </button>
-            }
-          />
+            render={<button type="button" aria-label="Open account menu" className={TRIGGER_CLASS} />}
+          >
+            <TriggerContent user={user} />
+          </DropdownMenuTrigger>
 
           <DropdownMenuContent
             align="end"
-            sideOffset={8}
-            className="w-60 rounded-2xl p-2"
+            sideOffset={10}
+            className="w-64 rounded-2xl border border-ink-200 bg-surface py-2 shadow-xl"
           >
-            {isAuthenticated ? (
+            {user && (
               <>
-                {/* ==============================
-                    ACCOUNT
-                    ============================== */}
-
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>
-                    {userName || "My account"}
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/account/dashboard">
-                        Dashboard
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/account/profile">
-                        Profile
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/account/trips">
-                        My trips
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/account/favorites">
-                        Favorites
-                      </Link>
-                    }
-                  />
-                </DropdownMenuGroup>
-
+                <div className="px-4 py-3">
+                  <Identity user={user} />
+                </div>
                 <DropdownMenuSeparator />
-
-                {/* ==============================
-                    HOSTING
-                    ============================== */}
-
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>
-                    Hosting
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/hosting/dashboard">
-                        Hosting dashboard
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/hosting/listings">
-                        My listings
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/hosting/reservations">
-                        Reservations
-                      </Link>
-                    }
-                  />
-                </DropdownMenuGroup>
-
-                <DropdownMenuSeparator />
-
-                {/* ==============================
-                    SIGN OUT
-                    ============================== */}
-
-                <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/logout">
-                        Sign out
-                      </Link>
-                    }
-                  />
-                </DropdownMenuGroup>
-              </>
-            ) : (
-              <>
-                {/* ==============================
-                    GUEST ACCOUNT
-                    ============================== */}
-
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>
-                    Welcome to Wikendia
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuItem
-                    render={
-                      <Link
-                        href="/login"
-                        className="flex items-center gap-2"
-                      >
-                        <LogIn className="h-4 w-4" />
-
-                        <span>Log in</span>
-                      </Link>
-                    }
-                  />
-
-                  <DropdownMenuItem
-                    render={
-                      <Link
-                        href="/register"
-                        className="flex items-center gap-2"
-                      >
-                        <UserPlus className="h-4 w-4" />
-
-                        <span>Sign up</span>
-                      </Link>
-                    }
-                  />
-                </DropdownMenuGroup>
-
-                <DropdownMenuSeparator />
-
-                {/* ==============================
-                    HOSTING
-                    ============================== */}
-
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>
-                    Earn with Wikendia
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuItem
-                    render={
-                      <Link href="/hosting/dashboard">
-                        Start hosting
-                      </Link>
-                    }
-                  />
-                </DropdownMenuGroup>
               </>
             )}
+
+            {sections.map((section, index) => (
+              <Fragment key={index}>
+                {index > 0 && <DropdownMenuSeparator />}
+
+                {section.map((entry) =>
+                  entry.type === "link" ? (
+                    <DropdownMenuItem
+                      key={entry.href}
+                      render={<Link href={entry.href} />}
+                      className={`${ROW_BASE} rounded-none px-4 py-2.5 hover:bg-ink-100 ${weight(entry)}`}
+                    >
+                      {entry.label}
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      key={entry.label}
+                      onClick={handleSignOut}
+                      className={`${ROW_BASE} rounded-none px-4 py-2.5 hover:bg-ink-100 ${weight(entry)}`}
+                    >
+                      {entry.label}
+                    </DropdownMenuItem>
+                  )
+                )}
+              </Fragment>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      {/* =====================================================
-          MOBILE
-          ===================================================== */}
-
+      {/* ---------- MOBILE: sheet ---------- */}
       <div className="md:hidden">
-        <Sheet>
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger
-            render={
-              <button
-                type="button"
-                aria-label="Open account menu"
-                className="
-                  inline-flex
-                  h-10
-                  w-10
-                  items-center
-                  justify-center
-                  rounded-full
-                  border
-                  border-ink-200
-                  bg-surface
-                  text-ink-900
-                  transition
-                  hover:bg-ink-100
-                  focus:outline-none
-                  focus:ring-2
-                  focus:ring-brand-500/30
-                "
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-            }
-          />
-
-          <SheetContent
-            side="right"
-            className="w-[320px] bg-surface"
+            render={<button type="button" aria-label="Open account menu" className={TRIGGER_CLASS} />}
           >
+            <TriggerContent user={user} />
+          </SheetTrigger>
+
+          <SheetContent side="right" className="w-[320px] bg-surface">
             <SheetHeader className="text-left">
-              <SheetTitle>
-                {isAuthenticated
-                  ? userName || "My account"
-                  : "Welcome to Wikendia"}
-              </SheetTitle>
-
-              <SheetDescription>
-                {isAuthenticated
-                  ? "Manage your Wikendia account."
-                  : "Log in or create an account to continue."}
-              </SheetDescription>
-            </SheetHeader>
-
-            <div className="mt-6 flex flex-col gap-1">
-              {isAuthenticated ? (
+              {user ? (
                 <>
-                  <MobileMenuLink
-                    href="/account/dashboard"
-                    label="Dashboard"
-                  />
-
-                  <MobileMenuLink
-                    href="/account/profile"
-                    label="Profile"
-                  />
-
-                  <MobileMenuLink
-                    href="/account/trips"
-                    label="My trips"
-                  />
-
-                  <MobileMenuLink
-                    href="/account/favorites"
-                    label="Favorites"
-                  />
-
-                  <div className="my-3 border-t border-ink-200" />
-
-                  <MobileMenuLink
-                    href="/hosting/dashboard"
-                    label="Hosting dashboard"
-                  />
-
-                  <MobileMenuLink
-                    href="/hosting/listings"
-                    label="My listings"
-                  />
-
-                  <MobileMenuLink
-                    href="/hosting/reservations"
-                    label="Reservations"
-                  />
-
-                  <div className="my-3 border-t border-ink-200" />
-
-                  <MobileMenuLink
-                    href="/logout"
-                    label="Sign out"
-                  />
+                  <SheetTitle className="sr-only">Account menu</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Signed in as {user.email}
+                  </SheetDescription>
+                  <Identity user={user} />
                 </>
               ) : (
                 <>
-                  <MobileMenuLink
-                    href="/login"
-                    label="Log in"
-                    icon={<LogIn className="h-4 w-4" />}
-                  />
-
-                  <MobileMenuLink
-                    href="/register"
-                    label="Sign up"
-                    icon={<UserPlus className="h-4 w-4" />}
-                  />
-
-                  <div className="my-3 border-t border-ink-200" />
-
-                  <MobileMenuLink
-                    href="/hosting/dashboard"
-                    label="Start hosting"
-                  />
+                  <SheetTitle>Welcome to Wikendia</SheetTitle>
+                  <SheetDescription>Log in or create an account to continue.</SheetDescription>
                 </>
               )}
-            </div>
+            </SheetHeader>
+
+            <nav className="mt-6 flex flex-col">
+              {sections.map((section, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <div className="my-2 border-t border-ink-200" />}
+
+                  {section.map((entry) =>
+                    entry.type === "link" ? (
+                      <Link
+                        key={entry.href}
+                        href={entry.href}
+                        onClick={() => setSheetOpen(false)}
+                        className={`${ROW_BASE} rounded-xl px-4 py-3 hover:bg-ink-100 ${weight(entry)}`}
+                      >
+                        {entry.label}
+                      </Link>
+                    ) : (
+                      <button
+                        key={entry.label}
+                        type="button"
+                        onClick={handleSignOut}
+                        className={`${ROW_BASE} rounded-xl px-4 py-3 hover:bg-ink-100 ${weight(entry)}`}
+                      >
+                        {entry.label}
+                      </button>
+                    )
+                  )}
+                </Fragment>
+              ))}
+            </nav>
           </SheetContent>
         </Sheet>
       </div>
     </div>
   );
-}
-
-/* =========================================================
-   MOBILE MENU LINK
-   ========================================================= */
-
-type MobileMenuLinkProps = {
-  href: string;
-  label: string;
-  icon?: React.ReactNode;
 };
-
-function MobileMenuLink({
-  href,
-  label,
-  icon,
-}: MobileMenuLinkProps) {
-  return (
-    <Link
-      href={href}
-      className="
-        flex
-        items-center
-        gap-3
-        rounded-xl
-        px-4
-        py-3
-        text-sm
-        font-medium
-        text-ink-800
-        transition
-        hover:bg-ink-100
-      "
-    >
-      {icon}
-
-      <span>{label}</span>
-    </Link>
-  );
-}
-

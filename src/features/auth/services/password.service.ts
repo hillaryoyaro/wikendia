@@ -4,92 +4,43 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
+import { RESET_TOKEN_EXPIRY_MINUTES, SALT_ROUNDS } from "../constants";
 
-const SALT_ROUNDS = 12;
-const TOKEN_EXPIRY_MINUTES = 30;
+const hashToken = (token: string) =>
+  crypto.createHash("sha256").update(token).digest("hex");
 
-function hashToken(token: string) {
-  return crypto
-    .createHash("sha256")
-    .update(token)
-    .digest("hex");
-}
-
-export async function createPasswordResetToken(
-  userId: string
-) {
+export async function createPasswordResetToken(userId: string) {
   const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_EXPIRY_MINUTES * 60 * 1000);
 
-  const tokenHash = hashToken(token);
+  await prisma.$transaction([
+    prisma.passwordResetToken.deleteMany({ where: { userId } }),
+    prisma.passwordResetToken.create({
+      data: { userId, tokenHash: hashToken(token), expiresAt },
+    }),
+  ]);
 
-  const expiresAt = new Date(
-    Date.now() + TOKEN_EXPIRY_MINUTES * 60 * 1000
-  );
-
-  await prisma.$transaction(async (tx) => {
-    await tx.passwordResetToken.deleteMany({
-      where: { userId },
-    });
-
-    await tx.passwordResetToken.create({
-      data: {
-        userId,
-        tokenHash,
-        expiresAt,
-      },
-    });
-  });
-
-  return token;
+  return token; // only the hash is stored
 }
 
-export async function resetUserPassword(
-  token: string,
-  newPassword: string
-) {
+export async function resetUserPassword(token: string, newPassword: string) {
   const tokenHash = hashToken(token);
-
-  const hashedPassword = await bcrypt.hash(
-    newPassword,
-    SALT_ROUNDS
-  );
+  const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
 
   return prisma.$transaction(async (tx) => {
-    const resetToken =
-      await tx.passwordResetToken.findUnique({
-        where: { tokenHash },
-      });
-
-    if (
-      !resetToken ||
-      resetToken.expiresAt.getTime() <= Date.now()
-    ) {
-      return false;
-    }
+    // Deleting is the "use once" step: only one request can win this.
+    const record = await tx.passwordResetToken.findUnique({ where: { tokenHash } });
+    if (!record || record.expiresAt.getTime() <= Date.now()) return false;
 
     const deleted = await tx.passwordResetToken.deleteMany({
-      where: {
-        id: resetToken.id,
-        tokenHash,
-        expiresAt: {
-          gt: new Date(),
-        },
-      },
+      where: { id: record.id, expiresAt: { gt: new Date() } },
     });
-
-    if (deleted.count !== 1) {
-      return false;
-    }
+    if (deleted.count !== 1) return false;
 
     await tx.user.update({
-      where: {
-        id: resetToken.userId,
-      },
-      data: {
-        hashedPassword,
-      },
+      where: { id: record.userId },
+      data: { hashedPassword },
     });
-
     return true;
   });
 }

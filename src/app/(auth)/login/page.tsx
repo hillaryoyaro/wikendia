@@ -1,21 +1,19 @@
+import { Suspense } from "react";
 
-import { LoginForm } from "@/features/auth/components/LoginForm";
+import { AuthCard } from "@/features/auth/components/auth-card";
+import { LoginForm } from "@/features/auth/components/login-form";
 
 export default function LoginPage() {
   return (
-    <main
-      className="
-        mx-auto
-        flex
-        min-h-[88vh]
-        max-w-5xl
-        items-center
-        px-4
-        py-8
-        md:px-8
-      "
+    <AuthCard
+      title="Log in"
+      footerText="New to Wikendia?"
+      footerLinkLabel="Create an account"
+      footerHref="/register"
     >
-      <LoginForm />
-    </main>
+      <Suspense>
+        <LoginForm />
+      </Suspense>
+    </AuthCard>
   );
 }

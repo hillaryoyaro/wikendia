@@ -1,105 +1,65 @@
 import { z } from "zod";
 
-const PASSWORD_MIN_LENGTH = 8;
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../constants";
 
-//Register Schema is the rule for the user to register with name, email, password and confirm password. Before it hit the database.
+const emailField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Please enter a valid email address.");
+
+const nameField = z
+  .string()
+  .trim()
+  .min(2, "Name must be at least 2 characters.")
+  .max(100, "Name cannot exceed 100 characters.");
+
+// The only place password rules are defined.
+const newPasswordField = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`)
+  .max(PASSWORD_MAX_LENGTH, "Password is too long.")
+  .regex(/[A-Z]/, "Include at least one uppercase letter.")
+  .regex(/[a-z]/, "Include at least one lowercase letter.")
+  .regex(/[0-9]/, "Include at least one number.");
+
+const confirmField = z.string().min(1, "Please confirm your password.");
+const mismatch = { path: ["confirmPassword"], message: "Passwords do not match." };
+
 export const registerSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Name must be at least 2 characters.")
-      .max(100, "Name cannot exceed 100 characters."),
-
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Please enter a valid email address."),
-
-    password: z
-      .string()
-      .min(
-        PASSWORD_MIN_LENGTH,
-        `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`
-      )
-      .max(128)
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter.")
-      .regex(/[a-z]/, "Password must contain at least one lowercase letter.")
-      .regex(/[0-9]/, "Password must contain at least one number."),
-
-    confirmPassword: z.string(),
+    name: nameField,
+    email: emailField,
+    password: newPasswordField,
+    confirmPassword: confirmField,
   })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match.",
-  });
+  .refine((v) => v.password === v.confirmPassword, mismatch);
 
-  //Login Schema is the rule for the user to login with email and password. Before it hit the database.
+// Login only checks presence. Complexity rules belong where passwords are created.
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email(),
-
-  password: z
-    .string()
-    .min(1),
+  email: emailField,
+  password: z.string().min(1, "Password is required."),
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email(),
-});
+export const forgotPasswordSchema = z.object({ email: emailField });
 
-//Reset Password Schema is the rule for the user to reset password with token, password and confirm password. Before it hit the database.
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1),
-
-    password: z
-      .string()
-      .min(PASSWORD_MIN_LENGTH)
-      .max(128),
-
-    confirmPassword: z.string(),
+    token: z.string().min(1, "Reset token is missing."),
+    password: newPasswordField,
+    confirmPassword: confirmField,
   })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match.",
-  });
+  .refine((v) => v.password === v.confirmPassword, mismatch);
 
-//Update Profile Schema is the rule for the user to update their profile with name and email. Before it hit the database.
-export const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(100),
+export const updateProfileSchema = z.object({ name: nameField, email: emailField });
 
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email(),
-});
-
-//Change Password Schema
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string(),
-
-    newPassword: z
-      .string()
-      .min(PASSWORD_MIN_LENGTH)
-      .max(128),
-
-    confirmPassword: z.string(),
+    currentPassword: z.string().min(1, "Current password is required."),
+    newPassword: newPasswordField,
+    confirmPassword: confirmField,
   })
-  .refine((values) => values.newPassword === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match.",
-  });
+  .refine((v) => v.newPassword === v.confirmPassword, mismatch);
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
