@@ -18,7 +18,13 @@ function getInitials(name?: string | null, email?: string | null) {
 
 export const UserAvatar = ({ user, className = "h-8 w-8" }: UserAvatarProps) => {
   if (!user) {
-    return <UserCircle className={`${className} text-ink-400`} strokeWidth={1.25} aria-hidden="true" />;
+    return (
+      <UserCircle
+        className={`${className} shrink-0 text-ink-400`}
+        strokeWidth={1.25}
+        aria-hidden="true"
+      />
+    );
   }
 
   if (user.image) {
@@ -29,7 +35,7 @@ export const UserAvatar = ({ user, className = "h-8 w-8" }: UserAvatarProps) => 
         src={user.image}
         alt=""
         referrerPolicy="no-referrer"
-        className={`${className} rounded-full object-cover`}
+        className={`${className} shrink-0 rounded-full object-cover`}
       />
     );
   }

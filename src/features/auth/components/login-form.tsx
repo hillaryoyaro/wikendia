@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -18,15 +19,23 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 const DEFAULT_ERROR = "Something went wrong. Please try again.";
 
-export const LoginForm = () => {
+type LoginFormProps = {
+  embedded?: boolean;
+  callbackUrl?: string;
+  onDone?: () => void;
+};
+
+export const LoginForm = ({ embedded = false, callbackUrl, onDone }: LoginFormProps) => {
   const router = useRouter();
   const params = useSearchParams();
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const urlError = params.get("error");
-  const message = error ?? (urlError ? (ERROR_MESSAGES[urlError] ?? DEFAULT_ERROR) : null);
+  // On the /login page, messages come from the URL. In the popup they don't.
+  const urlError = embedded ? null : params.get("error");
+  const message =
+    error ?? (urlError ? (ERROR_MESSAGES[urlError] ?? DEFAULT_ERROR) : null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +43,8 @@ export const LoginForm = () => {
     setError(null);
 
     const form = new FormData(event.currentTarget);
-    const callbackUrl = getSafeRedirect(params.get("callbackUrl"), window.location.origin);
+    const target =
+      callbackUrl ?? getSafeRedirect(params.get("callbackUrl"), window.location.origin);
 
     const result = await signIn("credentials", {
       email: String(form.get("email") ?? "").trim().toLowerCase(),
@@ -43,37 +53,43 @@ export const LoginForm = () => {
     });
 
     if (result?.error) {
-      setError(ERROR_MESSAGES[result.error] ?? DEFAULT_ERROR);
+      setError(ERROR_MESSAGES[result.error] ?? "Invalid email or password.");
       setPending(false);
       return;
     }
 
-    router.push(callbackUrl);
+    onDone?.();
+    router.push(target);
     router.refresh(); // re-runs the server Navbar so the menu shows the new user
   }
 
   return (
     <div>
-      <div className="mt-4 space-y-2">
-        {params.get("registered") && (
-          <AuthAlert variant="success">Account created. Log in to continue.</AuthAlert>
-        )}
-        {params.get("passwordReset") === "success" && (
-          <AuthAlert variant="success">Your password was updated. Log in with the new one.</AuthAlert>
-        )}
-      </div>
+      {!embedded && (
+        <div className="mt-4 space-y-2">
+          {params.get("registered") && (
+            <AuthAlert variant="success">Account created. Log in to continue.</AuthAlert>
+          )}
+          {params.get("passwordReset") === "success" && (
+            <AuthAlert variant="success">
+              Your password was updated. Log in with the new one.
+            </AuthAlert>
+          )}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <AuthField
-          id="login-email"
+          id={embedded ? "dialog-login-email" : "login-email"}
           name="email"
           label="Email"
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
+          defaultValue={embedded ? undefined : (params.get("email") ?? undefined)}
         />
         <AuthField
-          id="login-password"
+          id={embedded ? "dialog-login-password" : "login-password"}
           name="password"
           label="Password"
           type="password"
@@ -82,9 +98,13 @@ export const LoginForm = () => {
         />
 
         <div className="text-right">
-          <a href="/forgot-password" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link
+            href="/forgot-password"
+            onClick={onDone}
+            className="text-sm font-medium text-brand-600 hover:underline"
+          >
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         {message && <AuthAlert>{message}</AuthAlert>}
@@ -95,7 +115,7 @@ export const LoginForm = () => {
       </form>
 
       <AuthDivider />
-      <GoogleButton />
+      <GoogleButton callbackUrl={callbackUrl} />
     </div>
   );
 };

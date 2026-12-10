@@ -13,7 +13,12 @@ import { GoogleButton } from "./google-button";
 
 const initialState: AuthActionState = { success: false, errors: {} };
 
-export const RegisterForm = () => {
+type RegisterFormProps = {
+  // Where Google sign-up returns to. Defaults to "/".
+  callbackUrl?: string;
+};
+
+export const RegisterForm = ({ callbackUrl }: RegisterFormProps) => {
   const [state, formAction] = useActionState(registerUser, initialState);
 
   return (
@@ -65,7 +70,7 @@ export const RegisterForm = () => {
       </form>
 
       <AuthDivider />
-      <GoogleButton label="Sign up with Google" />
+      <GoogleButton label="Sign up with Google" callbackUrl={callbackUrl} />
     </div>
   );
 };
