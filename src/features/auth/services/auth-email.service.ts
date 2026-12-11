@@ -1,26 +1,19 @@
 import "server-only";
 
-import { getAppUrl, sendEmail } from "@/services/email/resend";
-import { renderActionEmail } from "@/services/email/templates";
-import { RESET_TOKEN_EXPIRY_MINUTES } from "../constants";
+import { sendEmail } from "@/services/email/resend";
+import { renderCodeEmail } from "@/services/email/templates";
+import { CODE_EXPIRY_MINUTES } from "../constants";
 
-export async function sendPasswordResetEmail(email: string, token: string) {
-  const url = new URL("/reset-password", getAppUrl());
-  url.searchParams.set("token", token);
-
-  const { html, text } = renderActionEmail({
-    title: "Reset your Wikendia password",
-    intro: [
-      "We received a request to reset your Wikendia account password.",
-      "Click below to choose a new password.",
-    ],
-    ctaLabel: "Reset password",
-    ctaUrl: url.toString(),
+export async function sendLoginCodeEmail(email: string, code: string) {
+  const { html, text } = renderCodeEmail({
+    title: "Your Wikendia verification code",
+    intro: ["Use this code to log in or finish creating your Wikendia account."],
+    code,
     footnote: [
-      `This link expires in ${RESET_TOKEN_EXPIRY_MINUTES} minutes and can only be used once.`,
-      "If you did not request this, you can ignore this email.",
+      `This code expires in ${CODE_EXPIRY_MINUTES} minutes and can only be used once.`,
+      "If you didn't request it, you can ignore this email. Never share this code with anyone.",
     ],
   });
 
-  return sendEmail({ to: email, subject: "Reset your Wikendia password", html, text });
+  return sendEmail({ to: email, subject: `${code} is your Wikendia code`, html, text });
 }

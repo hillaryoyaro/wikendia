@@ -1,69 +1,42 @@
 import { z } from "zod";
 
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../constants";
+import { CODE_LENGTH, FIRST_NAME_MAX_LENGTH } from "../constants";
+import { normalizeCode } from "../utils/code";
 
-const emailField = z
+export const emailField = z
   .string()
   .trim()
   .toLowerCase()
   .email("Please enter a valid email address.");
 
-const nameField = z
+export const firstNameField = z
   .string()
   .trim()
-  .min(2, "Name must be at least 2 characters.")
-  .max(100, "Name cannot exceed 100 characters.");
+  .min(1, "Enter your first name.")
+  .max(FIRST_NAME_MAX_LENGTH, `First name can't exceed ${FIRST_NAME_MAX_LENGTH} characters.`)
+  .regex(/^\p{L}[\p{L}\s'’-]*$/u, "Use letters only.");
 
-// The only place password rules are defined.
-const newPasswordField = z
+// Accepts "k7m-2qx", "K7M 2QX" and so on: normalized before the length check.
+export const codeField = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`)
-  .max(PASSWORD_MAX_LENGTH, "Password is too long.")
-  .regex(/[A-Z]/, "Include at least one uppercase letter.")
-  .regex(/[a-z]/, "Include at least one lowercase letter.")
-  .regex(/[0-9]/, "Include at least one number.");
+  .transform(normalizeCode)
+  .pipe(
+    z
+      .string()
+      .regex(new RegExp(`^[A-Z0-9]{${CODE_LENGTH}}$`), `Enter the ${CODE_LENGTH}-character code.`)
+  );
 
-const confirmField = z.string().min(1, "Please confirm your password.");
-const mismatch = { path: ["confirmPassword"], message: "Passwords do not match." };
+export const requestCodeSchema = z.object({ email: emailField });
 
-export const registerSchema = z
-  .object({
-    name: nameField,
-    email: emailField,
-    password: newPasswordField,
-    confirmPassword: confirmField,
-  })
-  .refine((v) => v.password === v.confirmPassword, mismatch);
+export const verifyCodeSchema = z.object({ email: emailField, code: codeField });
 
-// Login only checks presence. Complexity rules belong where passwords are created.
-export const loginSchema = z.object({
-  email: emailField,
-  password: z.string().min(1, "Password is required."),
+// The "Finish signing up" step.
+export const profileSchema = z.object({ firstName: firstNameField });
+
+// Sent to NextAuth. firstName is only present when a new account is created.
+export const signInWithCodeSchema = verifyCodeSchema.extend({
+  firstName: firstNameField.optional(),
 });
 
-export const forgotPasswordSchema = z.object({ email: emailField });
-
-export const resetPasswordSchema = z
-  .object({
-    token: z.string().min(1, "Reset token is missing."),
-    password: newPasswordField,
-    confirmPassword: confirmField,
-  })
-  .refine((v) => v.password === v.confirmPassword, mismatch);
-
-export const updateProfileSchema = z.object({ name: nameField, email: emailField });
-
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "Current password is required."),
-    newPassword: newPasswordField,
-    confirmPassword: confirmField,
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, mismatch);
-
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
-export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type SignInWithCodeInput = z.infer<typeof signInWithCodeSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;

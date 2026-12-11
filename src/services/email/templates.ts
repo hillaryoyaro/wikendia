@@ -1,23 +1,25 @@
-type EmailTemplate = {
+const BRAND = "#124734";
+
+type CodeEmail = {
   title: string;
   intro: string[];
-  ctaLabel: string;
-  ctaUrl: string;
+  code: string;
   footnote: string[];
 };
 
-// One layout for every transactional email (reset, verification, welcome...).
-export function renderActionEmail({ title, intro, ctaLabel, ctaUrl, footnote }: EmailTemplate) {
+const paragraphs = (lines: string[]) => lines.map((line) => `<p>${line}</p>`).join("");
+
+// One layout for transactional emails. Add more render functions here later.
+export function renderCodeEmail({ title, intro, code, footnote }: CodeEmail) {
   const html = `
     <div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:Arial,sans-serif;color:#1a1a1a;">
-      <h1 style="color:#124734;">${title}</h1>
-      ${intro.map((line) => `<p>${line}</p>`).join("")}
-      <a href="${ctaUrl}" style="display:inline-block;padding:14px 24px;background:#124734;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">${ctaLabel}</a>
-      ${footnote.map((line) => `<p style="margin-top:24px;">${line}</p>`).join("")}
+      <h1 style="color:${BRAND};">${title}</h1>
+      ${paragraphs(intro)}
+      <p style="margin:24px 0;padding:16px 24px;background:#f3f6f4;border-radius:8px;font-size:32px;font-weight:700;letter-spacing:8px;text-align:center;color:${BRAND};">${code}</p>
+      ${paragraphs(footnote)}
       <p style="margin-top:32px;">The Wikendia Team</p>
     </div>`;
 
-  const text = [title, ...intro, `${ctaLabel}: ${ctaUrl}`, ...footnote].join("\n\n");
-
+  const text = [title, ...intro, `Your code: ${code}`, ...footnote].join("\n\n");
   return { html, text };
 }

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:check": "tsx scripts/db-check.ts",
+    "email:check": "tsx scripts/email-check.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",
@@ -60,4 +62,5 @@
     "sharp@0.34.5": true,
     "unrs-resolver@1.12.2": true
   }
+
 }

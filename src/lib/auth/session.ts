@@ -6,7 +6,7 @@ import { authOptions } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma";
 import type { AuthUser } from "@/features/auth/types";
 
-// cache() means the navbar and the page share one DB lookup per request.
+// cache() lets the navbar and the page share one DB lookup per request.
 export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   let session;
   try {

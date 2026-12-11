@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-
 import GoogleIcon from "@/components/shared/common/google-icon";
 
 type GoogleButtonProps = { label?: string; callbackUrl?: string };
