@@ -1,3 +1,2 @@
 export { TravelHero } from "./travel-hero";
-export {  TravelVideo } from "./travel-video";
-
+export type { HomeSearchParams } from "./home-search";

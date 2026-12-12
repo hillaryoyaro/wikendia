@@ -1,167 +1,56 @@
 "use client";
+import { SearchBar } from "./search";
+import { heroContent } from "@/config/hero.config";
+import type { HomeSearchParams } from "./home-search";
+import { OfferingTabs } from "./offering-tabs";
+import { HERO_SEARCH_ID, StickySearchBar } from "./sticky-search-bar";
 
-import { SearchBar } from "@/components/shared/header/search";
-import { TravelVideo } from "./travel-video";
 
-type TravelHeroProps = {
-  initialLocation?: string;
-  initialGuests?: string;
-  initialAdults?: string;
-  initialChildren?: string;
-  initialInfants?: string;
-  initialCheckIn?: string;
-  initialCheckOut?: string;
-};
+type TravelHeroProps = { search?: HomeSearchParams };
 
-export function TravelHero({
-  initialLocation,
-  initialGuests,
-  initialAdults,
-  initialChildren,
-  initialInfants,
-  initialCheckIn,
-  initialCheckOut,
-}: TravelHeroProps) {
+export function TravelHero({ search = {} }: TravelHeroProps) {
   return (
-    <section
-      className="
-        relative
-        isolate
-        min-h-[680px]
-        overflow-visible
-        sm:min-h-[720px]
-        lg:min-h-[calc(100vh-80px)]
-      "
-    >
-      {/* =====================================================
-          VIDEO BACKGROUND
-          ===================================================== */}
-
-      <TravelVideo
-        desktopSources={[
-          "/videos/hero-coast.mp4",
-          "/videos/wikendia-hero.mp4",
-          "/videos/hero-wildlife.mp4",
-          "/videos/hero-nature.mp4",
-          "/videos/hero-mountains.mp4",
-          "/videos/hero-stay.mp4",
-        ]}
-        mobileSources={[
-          "/videos/mobile/hero-coast.mp4",
-          "/videos/mobile/wikendia-hero.mp4",
-          "/videos/mobile/hero-wildlife.mp4",
-          "/videos/mobile/hero-nature.mp4",
-          "/videos/mobile/hero-mountains.mp4",
-          "/videos/mobile/hero-stay.mp4",
-        ]}
-        poster="/images/hero/wikendia-hero-poster.jpg"
-      />
-
-      {/* =====================================================
-          HERO CONTENT
-          ===================================================== */}
-
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          flex
-          min-h-[680px]
-          max-w-7xl
-          flex-col
-          px-4
-          pb-10
-          pt-8
-          sm:min-h-[720px]
-          sm:px-6
-          sm:pt-10
-          lg:min-h-[calc(100vh-80px)]
-          lg:px-8
-          lg:pb-14
-          lg:pt-10
-        "
-      >
-        {/* ===================================================
-            MARKETING COPY
-            =================================================== */}
-
-        <div
-          className="
-            mx-auto
-            w-full
-            max-w-4xl
-            pt-6
-            text-center
-            sm:pt-8
-            lg:pt-10
-          "
-        >
-          <p
-            className="
-              mb-3
-              text-[11px]
-              font-semibold
-              uppercase
-              tracking-[0.22em]
-              text-white/85
-              sm:mb-4
-              sm:text-xs
-            "
-          >
-            Discover • Stay • Experience
-          </p>
-
-          <h1
-            className="
-              mx-auto
-              max-w-4xl
-              text-4xl
-              font-bold
-              leading-[1.02]
-              tracking-tight
-              text-white
-              drop-shadow-xl
-              sm:text-5xl
-              md:text-6xl
-              lg:text-7xl
-            "
-          >
-            More than
-
-            <span className="block text-white/90">
-               a stay...
-            </span>
+    <section className="relative bg-gradient-to-b from-brand-50 to-surface">
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8 lg:pb-16 lg:pt-16">
+        {/* 1. Promise */}
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-ink-900 sm:text-5xl lg:text-6xl">
+            {heroContent.headline}{" "}
+            <span className="text-brand-500">{heroContent.headlineAccent}</span>
           </h1>
+
+          <p className="mt-4 text-base text-ink-600 sm:text-lg">{heroContent.subline}</p>
         </div>
 
-        {/* ===================================================
-            SEARCH BAR
-            =================================================== */}
+        {/* 2. Proof: the four offerings */}
+        <OfferingTabs className="mx-auto mt-8 flex sm:mt-10" />
 
-        <div
-          className="
-            relative
-            z-30
-            mx-auto
-            mt-10
-            w-full
-            max-w-5xl
-            sm:mt-12
-            lg:mt-14
-          "
-        >
+        {/* 3. Action: z-30 keeps the search dropdown panels above the sections below */}
+        <div id={HERO_SEARCH_ID} className="relative z-30 mx-auto mt-4 w-full max-w-5xl">
           <SearchBar
-            initialLocation={initialLocation}
-            initialGuests={initialGuests}
-            initialAdults={initialAdults}
-            initialChildren={initialChildren}
-            initialInfants={initialInfants}
-            initialCheckIn={initialCheckIn}
-            initialCheckOut={initialCheckOut}
+            initialLocation={search.location}
+            initialGuests={search.guests}
+            initialAdults={search.adults}
+            initialChildren={search.children}
+            initialInfants={search.infants}
+            initialCheckIn={search.checkIn}
+            initialCheckOut={search.checkOut}
           />
         </div>
+
+        {/* 4. Reassurance */}
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-ink-600">
+          {heroContent.trust.map(({ label, icon: Icon }) => (
+            <li key={label} className="flex items-center gap-2">
+              <Icon className="h-4 w-4 text-brand-500" aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
+
+      {/* Appears under the navbar once the search above scrolls out of view */}
+      <StickySearchBar search={search} />
     </section>
   );
 }

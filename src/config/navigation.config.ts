@@ -19,27 +19,35 @@ export type MenuEntry =
 
 export type MenuSection = MenuEntry[];
 
-/* ========================= NAVIGATION DATA ========================= */
+/* ========================= SHARED LINKS ========================= */
 
-// Centered header links (desktop) and top of the mobile sheet.
-export const mainNavigation: NavigationItem[] = [
-  { label: "Stays", href: "/listings" },
-  { label: "Events", href: "/events" },
-  { label: "Experiences", href: "/experiences" },
-  { label: "Services", href: "/services" },
-];
+export const TRIPS_HREF = "/account/bookings";
+export const SUPPORT_HREF = "/help";
 
-// Right-hand header link, also reused inside the user menu.
 export const hostCta = {
   label: "List your property",
   hostLabel: "Switch to hosting",
+  menuLabel: "Become a host",
   href: "/hosting/dashboard",
 } as const;
+
+/* ========================= HEADER LINKS ========================= */
+
+// Shortcuts on the right of the navbar (desktop only).
+export function getHeaderLinks(user: AuthUser | null): NavigationItem[] {
+  return [
+    { label: user?.isHost ? hostCta.hostLabel : hostCta.label, href: hostCta.href },
+    { label: "Support", href: SUPPORT_HREF },
+    ...(user ? [{ label: "Trips", href: TRIPS_HREF }] : []),
+  ];
+}
+
+/* ========================= MENU DATA ========================= */
 
 // Bold top block of the logged-in menu.
 export const authenticatedNavigation: NavigationItem[] = [
   { label: "Messages", href: "/account/messages" },
-  { label: "Trips", href: "/account/trips" },
+  { label: "Trips", href: TRIPS_HREF },
   { label: "Favorites", href: "/account/favorites" },
 ];
 
@@ -75,11 +83,11 @@ const toEntry = (item: NavigationItem, strong = false): MenuEntry =>
 /* ========================= SHARED ENTRIES ========================= */
 
 const LANGUAGE_CURRENCY = act("Languages & currency", "openLocale");
-const HELP_CENTER = link("Help Center", "/help");
+const HELP_CENTER = link("Help Center", SUPPORT_HREF);
 const REFER_A_HOST = link("Refer a Host", "/hosting/refer");
 const FIND_A_CO_HOST = link("Find a co-host", "/hosting/co-hosts");
 const GIFT_CARDS = link("Gift cards", "/gift-cards");
-const BECOME_A_HOST = link(hostCta.label, hostCta.href, {
+const BECOME_A_HOST = link(hostCta.menuLabel, hostCta.href, {
   description: "It’s easy to start hosting and earn extra income.",
 });
 

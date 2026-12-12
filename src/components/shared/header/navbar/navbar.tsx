@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { hostCta } from "@/config/navigation.config";
+import { getHeaderLinks } from "@/config/navigation.config";
 import { getCurrentUser } from "@/lib/auth/session";
 
 import { LocaleButton } from "./locale-button";
@@ -11,6 +11,7 @@ import { UserMenu } from "./user-menu";
 
 export async function Navbar() {
   const user = await getCurrentUser();
+  const links = getHeaderLinks(user);
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-200 bg-surface">
@@ -20,19 +21,24 @@ export async function Navbar() {
           <Logo />
         </div>
 
-        {/* Center */}
+        {/* Center: offering tabs on inner pages (the hero shows them on home) */}
         <NavLinks />
 
-        {/* Right: host link, language and currency, sign in, profile menu */}
+        {/* Right */}
         <div className="col-start-3 flex items-center justify-end gap-1">
-          <Link
-            href={hostCta.href}
-            className="hidden rounded-full px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100 lg:block"
-          >
-            {user?.isHost ? hostCta.hostLabel : hostCta.label}
-          </Link>
+          <nav aria-label="Shortcuts" className="hidden items-center lg:flex">
+              <LocaleButton />
+            {links.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-full px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-          <LocaleButton />
 
           {!user && <SignInButton />}
 

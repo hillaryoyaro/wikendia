@@ -6,13 +6,6 @@ import { signOut } from "next-auth/react";
 import { Menu } from "lucide-react";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -22,21 +15,26 @@ import {
 } from "@/components/ui/sheet";
 import {
   getUserMenuSections,
-  mainNavigation,
+ 
   type MenuActionId,
   type MenuEntry,
+  type MenuSection,
 } from "@/config/navigation.config";
 import type { AuthUser } from "@/features/auth/types";
 import { AuthDialog } from "./auth-dialog";
 import { LocaleDialog } from "./locale-dialog";
 import { UserAvatar } from "./user-avatar";
+import { useHoverMenu } from "./use-hover-menu";
+import { offerings } from "@/config/hero.config";
 
 /* ========================= SHARED STYLES ========================= */
 
 const TRIGGER_CLASS =
   "inline-flex items-center gap-3 rounded-full border border-ink-200 bg-surface py-1.5 pl-3.5 pr-1.5 text-ink-700 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30";
 
-const ROW_BASE = "w-full cursor-pointer text-left text-sm transition hover:bg-ink-100";
+const ROW_BASE = "block w-full cursor-pointer text-left text-sm transition hover:bg-ink-100";
+
+const DIVIDER = "my-2 border-t border-ink-200";
 
 const weight = (entry: MenuEntry) =>
   entry.strong ? "font-semibold text-ink-900" : "font-normal text-ink-700";
@@ -67,11 +65,54 @@ const RowContent = ({ entry }: { entry: MenuEntry }) => (
   <span className="flex min-w-0 flex-col text-left">
     <span>{entry.label}</span>
     {entry.description && (
-      <span className="mt-0.5 text-xs font-normal text-ink-500">
-        {entry.description}
-      </span>
+      <span className="mt-0.5 text-xs font-normal text-ink-500">{entry.description}</span>
     )}
   </span>
+);
+
+type MenuRowsProps = {
+  sections: MenuSection[];
+  rowClassName: string; // padding and shape differ between the panel and the sheet
+  role?: "menuitem";
+  onNavigate: () => void;
+  onAction: (action: MenuActionId) => void;
+};
+
+// One renderer for the desktop panel and the mobile sheet.
+const MenuRows = ({ sections, rowClassName, role, onNavigate, onAction }: MenuRowsProps) => (
+  <>
+    {sections.map((section, index) => (
+      <Fragment key={index}>
+        {index > 0 && <div className={DIVIDER} role="separator" />}
+
+        {section.map((entry) => {
+          const className = `${ROW_BASE} ${rowClassName} ${weight(entry)}`;
+
+          return entry.type === "link" ? (
+            <Link
+              key={entry.label}
+              href={entry.href}
+              role={role}
+              onClick={onNavigate}
+              className={className}
+            >
+              <RowContent entry={entry} />
+            </Link>
+          ) : (
+            <button
+              key={entry.label}
+              type="button"
+              role={role}
+              onClick={() => onAction(entry.action)}
+              className={className}
+            >
+              <RowContent entry={entry} />
+            </button>
+          );
+        })}
+      </Fragment>
+    ))}
+  </>
 );
 
 /* ========================= MAIN ========================= */
@@ -81,6 +122,7 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
   const [authOpen, setAuthOpen] = useState(false);
   const [localeOpen, setLocaleOpen] = useState(false);
 
+  const menu = useHoverMenu();
   const sections = getUserMenuSections(user);
 
   // Every action row in the menu ends up here.
@@ -91,64 +133,58 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
     if (action === "openLocale") setLocaleOpen(true);
   };
 
+  const runDesktopAction = (action: MenuActionId) => {
+    menu.close();
+    runAction(action);
+  };
+
   return (
     <div className="flex items-center">
-      {/* ---------- DESKTOP: dropdown ---------- */}
-      <div className="hidden md:block">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <button
-                type="button"
-                aria-label="Open account menu"
-                className={TRIGGER_CLASS}
+      {/* ---------- DESKTOP: hover and click menu ---------- */}
+      <div
+        ref={menu.containerRef}
+        {...menu.hoverProps}
+        className="relative hidden md:block"
+      >
+        <button
+          type="button"
+          aria-label="Open account menu"
+          aria-haspopup="menu"
+          aria-expanded={menu.open}
+          className={TRIGGER_CLASS}
+          {...menu.triggerProps}
+        >
+          <TriggerContent user={user} />
+        </button>
+
+        {menu.open && (
+          // pt-2 is an invisible bridge, so the pointer never leaves the container
+          // while moving from the button down to the panel.
+          <div className="absolute right-0 top-full z-50 pt-2">
+            <div
+              role="menu"
+              aria-label="Account menu"
+              className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto rounded-2xl border border-ink-200 bg-surface py-2 shadow-xl"
+            >
+              {user && (
+                <>
+                  <div className="px-4 py-3">
+                    <Identity user={user} />
+                  </div>
+                  <div className={DIVIDER} role="separator" />
+                </>
+              )}
+
+              <MenuRows
+                sections={sections}
+                role="menuitem"
+                rowClassName="px-4 py-2.5"
+                onNavigate={menu.close}
+                onAction={runDesktopAction}
               />
-            }
-          >
-            <TriggerContent user={user} />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent
-            align="end"
-            sideOffset={10}
-            className="w-72 rounded-2xl border border-ink-200 bg-surface py-2 shadow-xl"
-          >
-            {user && (
-              <>
-                <div className="px-4 py-3">
-                  <Identity user={user} />
-                </div>
-                <DropdownMenuSeparator />
-              </>
-            )}
-
-            {sections.map((section, index) => (
-              <Fragment key={index}>
-                {index > 0 && <DropdownMenuSeparator />}
-
-                {section.map((entry) =>
-                  entry.type === "link" ? (
-                    <DropdownMenuItem
-                      key={entry.label}
-                      render={<Link href={entry.href} />}
-                      className={`${ROW_BASE} rounded-none px-4 py-2.5 ${weight(entry)}`}
-                    >
-                      <RowContent entry={entry} />
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem
-                      key={entry.label}
-                      onClick={() => runAction(entry.action)}
-                      className={`${ROW_BASE} rounded-none px-4 py-2.5 ${weight(entry)}`}
-                    >
-                      <RowContent entry={entry} />
-                    </DropdownMenuItem>
-                  )
-                )}
-              </Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ---------- MOBILE: sheet ---------- */}
@@ -188,7 +224,7 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
 
             <nav className="mt-6 flex flex-col">
               {/* The centered nav is hidden on small screens, so list it here */}
-              {mainNavigation.map((item) => (
+              {offerings.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -199,41 +235,20 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
                 </Link>
               ))}
 
-              <div className="my-2 border-t border-ink-200" />
+              <div className={DIVIDER} />
 
-              {sections.map((section, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <div className="my-2 border-t border-ink-200" />}
-
-                  {section.map((entry) =>
-                    entry.type === "link" ? (
-                      <Link
-                        key={entry.label}
-                        href={entry.href}
-                        onClick={() => setSheetOpen(false)}
-                        className={`${ROW_BASE} rounded-xl px-4 py-3 ${weight(entry)}`}
-                      >
-                        <RowContent entry={entry} />
-                      </Link>
-                    ) : (
-                      <button
-                        key={entry.label}
-                        type="button"
-                        onClick={() => runAction(entry.action)}
-                        className={`${ROW_BASE} rounded-xl px-4 py-3 ${weight(entry)}`}
-                      >
-                        <RowContent entry={entry} />
-                      </button>
-                    )
-                  )}
-                </Fragment>
-              ))}
+              <MenuRows
+                sections={sections}
+                rowClassName="rounded-xl px-4 py-3"
+                onNavigate={() => setSheetOpen(false)}
+                onAction={runAction}
+              />
             </nav>
           </SheetContent>
         </Sheet>
       </div>
 
-      {/* Dialogs live outside the dropdown and sheet so they stay mounted when those close */}
+      {/* Dialogs live outside the menu and sheet so they stay mounted when those close */}
       {!user && <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />}
       <LocaleDialog open={localeOpen} onOpenChange={setLocaleOpen} />
     </div>
