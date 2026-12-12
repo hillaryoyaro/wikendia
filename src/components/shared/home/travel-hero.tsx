@@ -1,10 +1,10 @@
 "use client";
-import { SearchBar } from "./search";
+
 import { heroContent } from "@/config/hero.config";
 import type { HomeSearchParams } from "./home-search";
 import { OfferingTabs } from "./offering-tabs";
+import { SearchBar } from "./search";
 import { HERO_SEARCH_ID, StickySearchBar } from "./sticky-search-bar";
-
 
 type TravelHeroProps = { search?: HomeSearchParams };
 
@@ -25,17 +25,9 @@ export function TravelHero({ search = {} }: TravelHeroProps) {
         {/* 2. Proof: the four offerings */}
         <OfferingTabs className="mx-auto mt-8 flex sm:mt-10" />
 
-        {/* 3. Action: z-30 keeps the search dropdown panels above the sections below */}
+        {/* 3. Action: z-30 keeps the search panels above the sections below */}
         <div id={HERO_SEARCH_ID} className="relative z-30 mx-auto mt-4 w-full max-w-5xl">
-          <SearchBar
-            initialLocation={search.location}
-            initialGuests={search.guests}
-            initialAdults={search.adults}
-            initialChildren={search.children}
-            initialInfants={search.infants}
-            initialCheckIn={search.checkIn}
-            initialCheckOut={search.checkOut}
-          />
+          <SearchBar initial={search} />
         </div>
 
         {/* 4. Reassurance */}

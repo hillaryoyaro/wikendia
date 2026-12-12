@@ -1,29 +1,14 @@
-export type HomeSearchParams = Partial<
-  Record<
-    "location" | "guests" | "adults" | "children" | "infants" | "checkIn" | "checkOut",
-    string
-  >
->;
+import { getDateLabel, getGuestLabel, parseSearchQuery } from "./search/search-params";
+import type { SearchQuery } from "./search/search-types";
 
-const formatDay = (value?: string) => {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? null
-    : date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-};
+export type HomeSearchParams = SearchQuery;
 
 export function summarizeSearch(search: HomeSearchParams) {
-  const checkIn = formatDay(search.checkIn);
-  const checkOut = formatDay(search.checkOut);
-  const guests = Number(search.guests);
+  const { location, range, guests } = parseSearchQuery(search);
 
   return {
-    where: search.location?.trim() || "Anywhere",
-    when: checkIn && checkOut ? `${checkIn} – ${checkOut}` : "Any week",
-    who:
-      Number.isFinite(guests) && guests > 0
-        ? `${guests} ${guests === 1 ? "guest" : "guests"}`
-        : "Add guests",
+    where: location || "Anywhere",
+    when: getDateLabel(range, "Any week"),
+    who: getGuestLabel(guests),
   };
 }

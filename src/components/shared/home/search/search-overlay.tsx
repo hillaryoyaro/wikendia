@@ -1,28 +1,8 @@
-"use client";
+type SearchOverlayProps = { open: boolean; onClose: () => void };
 
-import { SearchOverlayProps } from "./search-types";
+// A light veil, never opaque: the page behind stays readable.
+export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
+  if (!open) return null;
 
-
-export function SearchOverlay({
-  open,
-  onClose,
-}: SearchOverlayProps) {
-  if (!open) {
-    return null;
-  }
-
-  return (
-    <button
-      type="button"
-      aria-label="Close search"
-      onClick={onClose}
-      className="
-        fixed
-        inset-0
-        z-40
-        bg-black/20
-        backdrop-blur-[1px]
-      "
-    />
-  );
+  return <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-40 bg-black/25" />;
 }

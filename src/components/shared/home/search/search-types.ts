@@ -1,41 +1,37 @@
-import { DateRange } from "react-day-picker";
+export type SearchPanelId = "where" | "when" | "who";
+export type ActiveSearchPanel = SearchPanelId | null;
 
-export type ActiveSearchPanel =
-  | "where"
-  | "when"
-  | "who"
-  | null;
+// Counted fields in the guests panel.
+export type GuestKey = "adults" | "children" | "infants" | "rooms";
+// On/off fields in the guests panel.
+export type GuestToggleKey = "work" | "pets";
 
-export interface GuestState {
-  adults: number;
-  children: number;
-  infants: number;
-}
+export type GuestState = Record<GuestKey, number> & Record<GuestToggleKey, boolean>;
+
+// The URL query the home page and /listings share.
+export type SearchQuery = Partial<
+  Record<
+    | "location"
+    | "guests"
+    | "adults"
+    | "children"
+    | "infants"
+    | "rooms"
+    | "pets"
+    | "work"
+    | "checkIn"
+    | "checkOut",
+    string
+  >
+>;
 
 export interface SearchBarProps {
-  initialLocation?: string;
-
-  initialAdults?: string;
-  initialChildren?: string;
-  initialInfants?: string;
-  initialGuests?: string;
-
-  initialCheckIn?: string;
-  initialCheckOut?: string;
+  initial?: SearchQuery;
 }
 
-export interface SearchItemProps {
-  title: string;
-  value: string;
-  onClick: () => void;
-}
-
-export interface SearchOverlayProps {
+// Props every field (where, when, who) receives.
+export interface PanelControl {
   open: boolean;
+  onOpen: () => void;
   onClose: () => void;
-}
-
-export interface DateSearchProps {
-  range: DateRange | undefined;
-  onChange: (range: DateRange | undefined) => void;
 }

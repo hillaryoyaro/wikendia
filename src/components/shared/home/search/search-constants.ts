@@ -1,7 +1,14 @@
-export const DEFAULT_GUESTS = {
-  adults: 1,
+import type { GuestState, SearchPanelId } from "./search-types";
+
+export const SEARCH_ROUTE = "/listings";
+
+export const DEFAULT_GUESTS: GuestState = {
+  adults: 2,
   children: 0,
   infants: 0,
-} as const;
+  rooms: 1,
+  work: false,
+  pets: false,
+};
 
-export const SEARCH_BREAKPOINT = 768;
+export const searchPanelId = (panel: SearchPanelId) => `search-panel-${panel}`;

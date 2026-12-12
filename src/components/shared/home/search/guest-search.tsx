@@ -1,57 +1,35 @@
 "use client";
 
-import { useState } from "react";
-
-import { SearchItem } from "./search-item";
 import { GuestPanel } from "./guest-panel";
-import { GuestState } from "./guest-types";
+import { searchPanelId } from "./search-constants";
+import { SearchItem } from "./search-item";
+import { getGuestLabel } from "./search-params";
+import { SearchPanel } from "./search-panel";
+import type { GuestState, PanelControl } from "./search-types";
 
-
-interface Props {
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
+interface GuestSearchProps extends PanelControl {
+  guests: GuestState;
+  onChange: (guests: GuestState) => void;
 }
 
-export function GuestSearch({
-  open,
-  onOpen,
-  onClose,
-}: Props) {
-  const [guests, setGuests] =
-    useState<GuestState>({
-      adults: 1,
-      children: 0,
-      infants: 0,
-    });
-
-  const total =
-    guests.adults +
-    guests.children +
-    guests.infants;
+export function GuestSearch({ guests, onChange, open, onOpen, onClose }: GuestSearchProps) {
+  const panelId = searchPanelId("who");
 
   return (
-    <div className="relative">
-
+    <div>
       <SearchItem
         title="Who"
-        value={
-          total > 0
-            ? `${total} guest${total > 1 ? "s" : ""}`
-            : "Add guests"
-        }
+        value={getGuestLabel(guests)}
+        filled
+        open={open}
+        controls={panelId}
         onClick={open ? onClose : onOpen}
       />
 
       {open && (
-        <div className="absolute right-0 top-20 z-50">
-
-          <GuestPanel
-            guests={guests}
-            setGuests={setGuests}
-          />
-
-        </div>
+        <SearchPanel id={panelId} label="Choose guests" align="end" className="md:w-[360px]">
+          <GuestPanel guests={guests} onChange={onChange} onDone={onClose} />
+        </SearchPanel>
       )}
     </div>
   );

@@ -1,67 +1,24 @@
-"use client";
+import { MapPin } from "lucide-react";
 
-import { Check, MapPin } from "lucide-react";
+import type { Destination } from "./locations";
 
-import type { LocationOption } from "./locations";
+type LocationItemProps = { destination: Destination; onSelect: (name: string) => void };
 
-interface LocationItemProps {
-  location: LocationOption;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-export function LocationItem({
-  location,
-  selected,
-  onSelect,
-}: LocationItemProps) {
+export function LocationItem({ destination, onSelect }: LocationItemProps) {
   return (
     <button
       type="button"
-      onClick={onSelect}
-      className="
-        flex
-        w-full
-        items-center
-        gap-3
-        rounded-2xl
-        px-3
-        py-3
-        text-left
-        transition
-        hover:bg-ink-100
-      "
+      onClick={() => onSelect(destination.name)}
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-ink-100"
     >
-      <div
-        className="
-          flex
-          h-10
-          w-10
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          bg-ink-100
-        "
-      >
-        <MapPin className="h-5 w-5 text-ink-700" />
-      </div>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+        <MapPin className="h-5 w-5" aria-hidden="true" />
+      </span>
 
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink-900">
-          {location.name}
-        </p>
-
-        {location.description && (
-          <p className="truncate text-xs text-ink-500">
-            {location.description}
-          </p>
-        )}
-      </div>
-
-      {selected && (
-        <Check className="h-5 w-5 shrink-0 text-brand-500" />
-      )}
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-ink-900">{destination.name}</span>
+        <span className="block truncate text-xs text-ink-500">{destination.region}</span>
+      </span>
     </button>
   );
 }

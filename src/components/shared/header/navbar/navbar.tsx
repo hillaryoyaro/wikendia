@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 import { getHeaderLinks } from "@/config/navigation.config";
@@ -14,35 +15,55 @@ export async function Navbar() {
   const links = getHeaderLinks(user);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200 bg-surface">
-      <div className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
-        {/* Left */}
-        <div className="flex items-center justify-start">
+    <header className="sticky top-0 z-40 border-b border-ink-200 bg-surface/95 backdrop-blur">
+      <div
+        className="
+          mx-auto grid h-16 max-w-7xl
+          grid-cols-[1fr_auto_1fr]
+          items-center gap-2
+          px-4
+          sm:h-[68px] sm:px-6
+          lg:h-[72px] lg:gap-4 lg:px-8
+        "
+      >
+        {/* Left: Brand */}
+        <div className="flex min-w-0 items-center justify-start">
           <Logo />
         </div>
 
-        {/* Center: offering tabs on inner pages (the hero shows them on home) */}
+        {/* Center: Offering navigation */}
         <NavLinks />
 
-        {/* Right */}
+        {/* Right: Shortcuts and account */}
         <div className="col-start-3 flex items-center justify-end gap-1">
-          <nav aria-label="Shortcuts" className="hidden items-center lg:flex">
-              <LocaleButton />
+          <nav
+            aria-label="Shortcuts"
+            className="hidden items-center gap-1 lg:flex"
+          >
             {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100"
+                className="
+                  rounded-full px-3 py-2
+                  text-sm font-medium text-ink-700
+                  transition-colors
+                  hover:bg-ink-100 hover:text-ink-900
+                  lg:px-4
+                "
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
+          <div className="flex items-center gap-1">
+            <LocaleButton />
 
-          {!user && <SignInButton />}
+            {!user && <SignInButton />}
 
-          <UserMenu user={user} />
+            <UserMenu user={user} />
+          </div>
         </div>
       </div>
     </header>

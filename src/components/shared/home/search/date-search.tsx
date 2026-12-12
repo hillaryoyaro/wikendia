@@ -1,77 +1,65 @@
 "use client";
 
-import { format } from "date-fns";
+import { isSameDay, startOfToday } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
+import { Calendar } from "@/components/ui/calendar";
+import { searchPanelId } from "./search-constants";
 import { SearchItem } from "./search-item";
-import { DatePickerWithRange } from "./date-range-picker";
+import { getDateLabel } from "./search-params";
+import { SearchPanel } from "./search-panel";
+import type { PanelControl } from "./search-types";
+import { useMediaQuery } from "./use-media-query";
 
-interface DateSearchProps {
+interface DateSearchProps extends PanelControl {
   range: DateRange | undefined;
   onChange: (range: DateRange | undefined) => void;
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
+  onNext?: () => void; // opens the next panel once a full range is chosen
 }
 
-export function DateSearch({
-  range,
-  onChange,
-  open,
-  onOpen,
-  onClose,
-}: DateSearchProps) {
-  const getLabel = () => {
-    if (!range?.from) {
-      return "Add dates";
-    }
+export function DateSearch({ range, onChange, onNext, open, onOpen, onClose }: DateSearchProps) {
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const panelId = searchPanelId("when");
 
-    if (!range.to) {
-      return format(range.from, "MMM d");
-    }
+  const handleSelect = (next: DateRange | undefined) => {
+    // Same-day check-in and check-out is not a stay: keep waiting for the check-out.
+    const value: DateRange | undefined =
+      next?.from && next.to && isSameDay(next.from, next.to) ? { from: next.from } : next;
 
-    return `${format(
-      range.from,
-      "MMM d"
-    )} – ${format(range.to, "MMM d")}`;
+    onChange(value);
+    if (value?.from && value.to) onNext?.();
   };
 
   return (
-    <div className="relative">
+    <div>
       <SearchItem
         title="When"
-        value={getLabel()}
+        value={getDateLabel(range)}
+        filled={!!range?.from}
+        open={open}
+        controls={panelId}
         onClick={open ? onClose : onOpen}
       />
 
       {open && (
-        <div
-          className="
-            absolute
-            left-1/2
-            top-full
-            z-50
-            mt-3
-            w-[min(960px,calc(100vw-2rem))]
-            -translate-x-1/2
-          "
+        <SearchPanel
+          id={panelId}
+          label="Choose dates"
+          className="md:w-max md:max-w-[calc(100vw-2rem)]"
         >
-          <div
-            className="
-              rounded-[28px]
-              border
-              border-ink-200
-              bg-surface
-              p-5
-              shadow-xl
-            "
-          >
-            <DatePickerWithRange
-              value={range}
-              onChange={onChange}
+          <div className="flex justify-center">
+            <Calendar
+              mode="range"
+              selected={range}
+              onSelect={handleSelect}
+              defaultMonth={range?.from}
+              numberOfMonths={isDesktop ? 2 : 1}
+              disabled={{ before: startOfToday() }}
+              // Forces the two months side by side, whatever the default layout is.
+              classNames={{ months: "relative flex flex-row gap-8" }}
             />
           </div>
-        </div>
+        </SearchPanel>
       )}
     </div>
   );

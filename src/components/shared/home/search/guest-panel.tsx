@@ -1,71 +1,64 @@
 "use client";
 
-import { GUEST_LIMITS } from "./guest-constants";
+import Link from "next/link";
+
+import { SUPPORT_HREF } from "@/config/navigation.config";
+import { GUEST_LIMITS, GUEST_ROWS, GUEST_TOGGLES } from "./guest-constants";
 import { GuestCounter } from "./guest-counter";
-import { GuestState } from "./search-types";
+import { ToggleRow } from "./toggle-row";
+import type { GuestState } from "./search-types";
 
 interface GuestPanelProps {
   guests: GuestState;
   onChange: (guests: GuestState) => void;
+  onDone: () => void;
 }
 
-export function GuestPanel({
-  guests,
-  onChange,
-}: GuestPanelProps) {
+export function GuestPanel({ guests, onChange, onDone }: GuestPanelProps) {
+  // One setter for every field. Nothing else changes when one counter changes.
+  const update = <K extends keyof GuestState>(key: K, value: GuestState[K]) =>
+    onChange({ ...guests, [key]: value });
+
   return (
-    <div
-      className="
-        w-[360px]
-        rounded-3xl
-        border
-        border-ink-200
-        bg-surface
-        p-5
-        shadow-xl
-      "
-    >
-      <GuestCounter
-        title="Adults"
-        subtitle="Ages 13 or above"
-        value={guests.adults}
-        min={GUEST_LIMITS.adults.min}
-        max={GUEST_LIMITS.adults.max}
-        onChange={(value) =>
-          onChange({
-            ...guests,
-            adults: value,
-          })
-        }
-      />
+    <div>
+      <div className="divide-y divide-ink-200">
+        {GUEST_ROWS.map(({ key, ...row }) => (
+          <GuestCounter
+            key={key}
+            {...row}
+            {...GUEST_LIMITS[key]}
+            value={guests[key]}
+            onChange={(value) => update(key, value)}
+          />
+        ))}
+      </div>
 
-      <GuestCounter
-        title="Children"
-        subtitle="Ages 2 to 12"
-        value={guests.children}
-        min={GUEST_LIMITS.children.min}
-        max={GUEST_LIMITS.children.max}
-        onChange={(value) =>
-          onChange({
-            ...guests,
-            children: value,
-          })
-        }
-      />
+      <div className="mt-2 border-t border-ink-200 pt-1">
+        {GUEST_TOGGLES.map(({ key, title }) => (
+          <ToggleRow
+            key={key}
+            id={`guest-toggle-${key}`}
+            title={title}
+            checked={guests[key]}
+            onChange={(checked) => update(key, checked)}
+          />
+        ))}
 
-      <GuestCounter
-        title="Infants"
-        subtitle="Under 2"
-        value={guests.infants}
-        min={GUEST_LIMITS.infants.min}
-        max={GUEST_LIMITS.infants.max}
-        onChange={(value) =>
-          onChange({
-            ...guests,
-            infants: value,
-          })
-        }
-      />
+        <p className="pb-3 text-xs text-ink-500">
+          Assistance animals aren’t considered pets.{" "}
+          <Link href={SUPPORT_HREF} className="font-medium text-brand-600 hover:underline">
+            Read more about traveling with assistance animals
+          </Link>
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={onDone}
+        className="w-full rounded-xl bg-brand-500 px-4 py-2.5 font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+      >
+        Done
+      </button>
     </div>
   );
 }
