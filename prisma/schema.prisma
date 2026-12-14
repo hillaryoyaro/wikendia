@@ -10,7 +10,7 @@ datasource db {
 // USER
 // ============================================================
 model User {
-  id            String    @id @default(cuid())
+  id String @id @default(cuid())
 
   // `name` is what NextAuth, the navbar and the menu display.
   // `firstName` and `username` are collected at sign-up (Google users get them generated).
@@ -24,8 +24,8 @@ model User {
   // Legacy from the password flow. Safe to drop later with a migration.
   hashedPassword String?
 
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Authentication relationships
   accounts            Account[]
