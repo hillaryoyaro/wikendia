@@ -4,7 +4,7 @@ export type { ListingSort };
 
 /* ========================= TILES AND SEARCH ========================= */
 
-// What a listing tile needs. The service maps database rows into this shape,
+// What a listing card needs. The service maps database rows into this shape,
 // so components never depend on Prisma field names.
 export type ListingTileData = {
   id: string;
@@ -13,7 +13,10 @@ export type ListingTileData = {
   image: string;
   location: string;
   pricePerNight: number;
-  rating?: number | null; // not in the schema yet: shown only when present
+  listPrice?: number | null; // price before the discount
+  rating?: number | null; // average out of 5, null = no reviews yet
+  reviewCount?: number;
+  recentBookings?: number; // reservations made in the past month
 };
 
 export type ListingFilters = {
@@ -25,9 +28,17 @@ export type ListingFilters = {
   category?: string;
   minPrice?: number;
   maxPrice?: number;
+  deals?: boolean; // only listings with a discount
+  minRating?: number; // average rating at or above
+  featured?: boolean; // only featured listings (set by home rows, not by the URL)
   sort: ListingSort;
   page: number;
 };
+
+// What a home row or group asks for: any filters, any sort, no paging.
+export type ListingQuery = Omit<ListingFilters, "sort" | "page"> & { sort?: ListingSort };
+
+export type ListingGroup = { location: string; items: ListingTileData[] };
 
 export type ListingSearchResult = {
   items: ListingTileData[];
@@ -45,9 +56,15 @@ export type ListingDetail = {
   category: string;
   location: string;
   pricePerNight: number;
+  listPrice: number | null;
+  rating: number | null;
+  reviewCount: number;
+  recentBookings: number;
   guestCount: number;
   roomCount: number;
   bathroomCount: number;
+  amenities: string[];
+  isPublished: boolean;
   images: string[];
   host: { id: string; name: string | null; image: string | null; since: Date };
 };
@@ -61,6 +78,7 @@ export type HostListingItem = ListingTileData & {
   category: string;
   createdAt: Date;
   reservationCount: number;
+  isPublished: boolean;
 };
 
 export type ListingEditData = {
@@ -70,11 +88,14 @@ export type ListingEditData = {
   category: string;
   locationValue: string;
   pricePerNight: number;
+  listPrice: number | null;
   guestCount: number;
   roomCount: number;
   bathroomCount: number;
   imageSrc: string;
   imageGallery: string[];
+  amenities: string[];
+  isPublished: boolean;
 };
 
 /* ========================= FORM ========================= */

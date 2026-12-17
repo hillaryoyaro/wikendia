@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -51,7 +52,7 @@ const LinkButton = (props: ButtonHTMLAttributes<HTMLButtonElement>) => (
   <button
     type="button"
     {...props}
-    className="text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline"
+    className="wikendia-auth__link text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline"
   />
 );
 
@@ -296,7 +297,7 @@ export const EmailCodeFlow = ({
 
   // key={step}: every step gets brand-new inputs, so values never carry over between steps.
   return (
-    <div key={step}>
+    <div key={step} className="wikendia-auth">
       <AuthLogo />
       {renderStep()}
     </div>

@@ -8,6 +8,7 @@ import { ListingInfo } from "@/features/listings/components/listing-info";
 import { getBookedRanges, getListingDetail } from "@/features/listings/services/listing.service";
 import { getCurrentUser } from "@/lib/auth/session";
 import { flattenParams, type SearchParamsInput } from "@/lib/utils/url";
+import { RatingLine } from "@/features/listings/components/rating-line";
 
 type ListingPageProps = {
   params: Promise<{ id: string }>;
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }: Pick<ListingPageProps, "param
   const { id } = await params;
   const listing = await getListingDetail(id);
 
-  if (!listing) return { title: "Place not found" };
+  // Drafts never leak a title into the page head.
+  if (!listing || !listing.isPublished) return { title: "Place not found", robots: { index: false } };
 
   return {
     title: `${listing.title} · ${listing.location}`,
@@ -35,12 +37,26 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
 
   const [user, bookedRanges] = await Promise.all([getCurrentUser(), getBookedRanges(id)]);
   const isOwner = user?.id === listing.host.id;
+
+  if (!listing.isPublished && !isOwner) notFound();
+
   const query = flattenParams(rawQuery);
+  const hasReviews = listing.rating != null && listing.reviewCount > 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {!listing.isPublished && (
+        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          This listing is a draft. Only you can see it.
+        </p>
+      )}
+
       <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">{listing.title}</h1>
-      <p className="mt-1 text-sm text-ink-600">{listing.location}</p>
+
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
+        {hasReviews && <RatingLine rating={listing.rating!} count={listing.reviewCount} size="md" />}
+        <span>{listing.location}</span>
+      </div>
 
       <div className="mt-4">
         <ListingGallery images={listing.images} title={listing.title} />
@@ -65,6 +81,7 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
             <ListingBookingCard
               listingId={listing.id}
               pricePerNight={listing.pricePerNight}
+              listPrice={listing.listPrice}
               maxGuests={listing.guestCount}
               bookedRanges={bookedRanges}
               initial={{ checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests }}

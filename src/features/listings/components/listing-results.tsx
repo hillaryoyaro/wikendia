@@ -5,8 +5,8 @@ import { plural } from "@/lib/utils/plural";
 import { appendQuery } from "@/lib/utils/url";
 import { searchListings } from "../services/listing.service";
 import type { ListingFilters } from "../types";
+import { ListingGrid } from "./listing-grid";
 import { ListingPagination } from "./listing-pagination";
-import { ListingTile } from "./listing-tile";
 
 // Search details that follow the person to the listing page, so its booking card is prefilled.
 const CARRIED_KEYS = ["checkIn", "checkOut", "guests"] as const;
@@ -51,6 +51,7 @@ export async function ListingResults({ filters, query }: ListingResultsProps) {
     filters.checkIn && filters.checkOut ? countNights(filters.checkIn, filters.checkOut) : undefined;
 
   const carried = Object.fromEntries(CARRIED_KEYS.map((key) => [key, query[key]]));
+  const items = result.items.map((item) => ({ ...item, href: appendQuery(item.href, carried) }));
   const hrefFor = (page: number) =>
     appendQuery("/listings", { ...query, page: page > 1 ? String(page) : undefined });
 
@@ -58,13 +59,7 @@ export async function ListingResults({ filters, query }: ListingResultsProps) {
     <>
       <p className="mb-4 text-sm text-ink-600">{plural(result.total, "place")}</p>
 
-      <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {result.items.map((item) => (
-          <li key={item.id}>
-            <ListingTile item={{ ...item, href: appendQuery(item.href, carried) }} nights={nights} />
-          </li>
-        ))}
-      </ul>
+      <ListingGrid items={items} nights={nights} layout="results" />
 
       <ListingPagination page={result.page} pageCount={result.pageCount} hrefFor={hrefFor} />
     </>

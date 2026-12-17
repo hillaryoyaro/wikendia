@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Image from "next/image";
 
@@ -7,7 +8,7 @@ export function Logo() {
   return (
     <Link
       href="/"
-      aria-label="wikendia homepage"
+      aria-label="Wikendia homepage"
       className="flex w-fit items-center gap-0.5"
     >
       <Image
@@ -19,7 +20,7 @@ export function Logo() {
         className="h-14 w-auto object-contain"
       />
 
-      <span className="font-sans text-[22px] font-bold leading-none tracking-[-0.6px] text-[#124734]">
+      <span className="font-sans text-[22px] font-bold leading-none tracking-[-0.6px] text-brand-500">
         wikendia
       </span>
     </Link>

@@ -7,7 +7,12 @@ export default function CreateListingPage() {
       <h1 className="text-2xl font-semibold text-ink-900">Create a listing</h1>
       <p className="mb-8 mt-1 text-sm text-ink-600">Tell guests about your place.</p>
 
-      <ListingForm action={createListingAction} submitLabel="Publish listing" pendingLabel="Publishing..." />
+      <ListingForm
+        action={createListingAction}
+        initialValues={{ isPublished: "true" }}
+        submitLabel="Save listing"
+        pendingLabel="Saving..."
+      />
     </div>
   );
 }

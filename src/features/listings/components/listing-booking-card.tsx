@@ -86,10 +86,7 @@ export function ListingBookingCard({
   const dateLabel = (date?: Date) => (date ? format(date, "MMM d, yyyy") : "Add date");
 
   return (
-    <form
-      action={formAction}
-      className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-lg"
-    >
+    <form action={formAction} className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-lg">
       <p className="text-xl font-semibold text-ink-900">
         {formatMoney(pricePerNight)} <span className="text-sm font-normal text-ink-600">night</span>
       </p>

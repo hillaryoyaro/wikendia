@@ -10,7 +10,7 @@ import { flattenParams, type SearchParamsInput } from "@/lib/utils/url";
 
 export const metadata: Metadata = {
   title: "Stays",
-  description: "Find stays across Kenya, with the dates, guests and price you need.",
+  description: "Find stays with the dates, guests and price you need.",
 };
 
 type ListingsPageProps = { searchParams: Promise<SearchParamsInput> };
@@ -34,6 +34,8 @@ export default async function ListingsPage({ searchParams }: ListingsPageProps) 
           sort={filters.sort}
           minPrice={filters.minPrice}
           maxPrice={filters.maxPrice}
+          deals={filters.deals}
+          minRating={filters.minRating}
         />
 
         <div className="mt-6">

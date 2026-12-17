@@ -48,7 +48,7 @@ export async function Navbar() {
                   rounded-full px-3 py-2
                   text-sm font-medium text-ink-700
                   transition-colors
-                  hover:bg-ink-100 hover:text-ink-900
+                  hover:bg-brand-200 hover:text-ink-900
                   lg:px-4
                 "
               >

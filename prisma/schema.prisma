@@ -35,6 +35,7 @@ model User {
   // Wikendia relationships
   listings     Listing[]
   reservations Reservation[]
+  reviews      Review[]
 }
 
 // ============================================================
@@ -111,27 +112,51 @@ model PasswordResetToken {
 // WIKENDIA
 // ============================================================
 model Listing {
-  id            String   @id @default(cuid())
+  id String @id @default(cuid())
+
+  // Content
   title         String
   description   String
-  imageSrc      String
-  imageGallery  String[] @default([])
   category      String
+  amenities     String[] @default([])
+  locationValue String
+
+  // Photos
+  imageSrc     String
+  imageGallery String[] @default([])
+
+  // Capacity
+  guestCount    Int
   roomCount     Int
   bathroomCount Int
-  guestCount    Int
-  locationValue String
+
+  // Pricing
   pricePerNight Int
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  userId        String
+  listPrice     Int? // price before the discount. null = no discount
+
+  // Visibility and merchandising
+  isPublished   Boolean @default(true) // false = draft, visible only to the host
+  isFeatured    Boolean @default(false)
+  featuredOrder Int     @default(0)
+
+  // Ratings, kept in sync with Review rows (see listing-rating.service.ts)
+  ratingAverage Float? // 0 to 5. null = no reviews yet
+  reviewCount   Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   reservations Reservation[]
+  reviews      Review[]
 
   @@index([userId])
   @@index([category])
   @@index([locationValue])
+  @@index([isPublished, createdAt])
+  @@index([isPublished, ratingAverage])
+  @@index([isFeatured, featuredOrder])
 }
 
 model Reservation {
@@ -148,4 +173,21 @@ model Reservation {
 
   @@index([userId])
   @@index([listingId, startDate, endDate]) // availability checks
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  listingId String
+  userId    String
+  rating    Int // 1 to 5, validated in code
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, userId]) // one review per guest per listing
+  @@index([listingId, createdAt])
+  @@index([userId])
 }

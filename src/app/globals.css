@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 @import "react-day-picker/dist/style.css";
 @import "tw-animate-css";
@@ -5,27 +6,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* =========================================================
+   WIKENDIA BRAND DESIGN SYSTEM
+   ========================================================= */
+
 @theme {
-  /* =========================================================
-     WIKENDIA BRAND COLORS
-     ========================================================= */
+  /* PRIMARY BRAND — FOREST GREEN */
+  --color-brand-50: #f0f5f2;
+  --color-brand-100: #dce8e1;
+  --color-brand-200: #bbd2c5;
+  --color-brand-300: #91b49f;
+  --color-brand-400: #5e8d75;
+  --color-brand-500: #17362d;
+  --color-brand-600: #142f28;
+  --color-brand-700: #102720;
+  --color-brand-800: #0c1e19;
+  --color-brand-900: #081510;
 
-  /* Primary Brand — Forest Green */
-  --color-brand-50: #eef5f2;
-  --color-brand-100: #d8e8e0;
-  --color-brand-200: #b6d3c3;
-  --color-brand-300: #8bb7a0;
-  --color-brand-400: #5e967b;
-  --color-brand-500: #124734;
-  --color-brand-600: #103f2f;
-  --color-brand-700: #0d3528;
-  --color-brand-800: #092a20;
-  --color-brand-900: #061d16;
+  /* DEEP GREEN */
+  --color-deep-green: #17362d;
+  --color-brand-dark: #102720;
 
-  /* Deep Green — Background / Hero */
-  --color-deep-green: #004e12;
-
-  /* Neutral / Charcoal */
+  /* NEUTRAL COLORS — INK */
   --color-ink-50: #f8f8f8;
   --color-ink-100: #f1f1f1;
   --color-ink-200: #e4e4e4;
@@ -37,7 +39,7 @@
   --color-ink-800: #1a1a1a;
   --color-ink-900: #111111;
 
-  /* Premium Accent — Warm Gold */
+  /* PREMIUM ACCENT — GOLD */
   --color-accent-50: #fff9eb;
   --color-accent-100: #fff1c9;
   --color-accent-200: #ffe79c;
@@ -47,24 +49,21 @@
   --color-accent-600: #b38f22;
   --color-accent-700: #8f7118;
 
-  /* Logo House-Pane Colors */
+  /* LOGO HOUSE-PANE COLORS */
   --color-pane-red: #d72638;
   --color-pane-green: #3cb371;
   --color-pane-gold: #d4af37;
   --color-pane-black: #1a1a1a;
   --color-pane-white: #ffffff;
 
-  /* Surfaces */
+  /* SURFACES */
   --color-surface: #ffffff;
   --color-surface-muted: #f8f8f8;
 
-  /* Status Colors */
+  /* STATUS COLORS */
   --color-success: #3cb371;
   --color-warning: #d4af37;
   --color-danger: #d72638;
-
-  /* Deep Brand Surface */
-  --color-brand-dark: #004e12;
 }
 
 /* =========================================================
@@ -198,12 +197,58 @@ input:disabled {
 }
 
 /* =========================================================
+   WIKENDIA NON-MODAL LOCALE DIALOG
+   ========================================================= */
+
+/*
+  The LocaleDialog must use modal={false}.
+
+  Hide only its overlay so the homepage remains visible.
+  The data-locale-dialog attribute identifies the open panel.
+*/
+
+body:has([data-locale-dialog]) [data-slot="dialog-overlay"] {
+  display: none !important;
+}
+
+
+/* Keep the page visible when the authentication dialog is open. */
+body:has([data-auth-dialog]) [data-slot="dialog-overlay"] {
+  display: none !important;
+}
+
+
+/* Wikendia authentication dialog close button */
+body:has([data-auth-dialog]) [data-slot="dialog-content"] button[data-slot="dialog-close"] {
+  color: #ffffff;
+  opacity: 1;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+/* Hover: gold icon */
+body:has([data-auth-dialog]) [data-slot="dialog-content"] button[data-slot="dialog-close"]:hover {
+  color: var(--color-accent-500);
+}
+
+/* Keyboard accessibility */
+body:has([data-auth-dialog]) [data-slot="dialog-content"] button[data-slot="dialog-close"]:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
    SHADCN / SEMANTIC THEME
    ========================================================= */
 
 @theme inline {
+  /*
+    Use Tailwind's default sans-serif font stack.
+    Do not map --font-sans to itself.
+  */
   --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -260,58 +305,65 @@ input:disabled {
    ========================================================= */
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #ffffff;
+  --foreground: #111111;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: #111111;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover: #ffffff;
+  --popover-foreground: #111111;
 
-  /* Wikendia Forest Green */
-  --primary: oklch(0.285 0.095 155);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Primary — Wikendia Forest Green */
+  --primary: #17362d;
+  --primary-foreground: #ffffff;
 
-  /* Light green secondary */
-  --secondary: oklch(0.95 0.025 155);
-  --secondary-foreground: oklch(0.285 0.095 155);
+  /* Secondary — Light Green */
+  --secondary: #f0f5f2;
+  --secondary-foreground: #17362d;
 
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* Muted */
+  --muted: #f5f5f5;
+  --muted-foreground: #6d6d6d;
 
-  /* Gold Accent */
-  --accent: oklch(0.74 0.13 85);
-  --accent-foreground: oklch(0.2 0.03 85);
+  /*
+    Semantic accent — Light Green.
+    Use accent-500 for the premium gold brand accent.
+  */
+  --accent: #f0f5f2;
+  --accent-foreground: #17362d;
 
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Destructive */
+  --destructive: #d72638;
 
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  /* Borders and Inputs */
+  --border: #e4e4e4;
+  --input: #e4e4e4;
 
-  --ring: oklch(0.285 0.095 155);
+  /* Focus Ring */
+  --ring: #17362d;
 
   /* Charts */
-  --chart-1: oklch(0.285 0.095 155);
-  --chart-2: oklch(0.74 0.13 85);
-  --chart-3: oklch(0.58 0.16 145);
-  --chart-4: oklch(0.55 0.2 25);
-  --chart-5: oklch(0.3 0 0);
+  --chart-1: #17362d;
+  --chart-2: #d4af37;
+  --chart-3: #3cb371;
+  --chart-4: #d72638;
+  --chart-5: #333333;
 
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar: #f8f8f8;
+  --sidebar-foreground: #111111;
 
-  --sidebar-primary: oklch(0.285 0.095 155);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #17362d;
+  --sidebar-primary-foreground: #ffffff;
 
-  --sidebar-accent: oklch(0.95 0.025 155);
-  --sidebar-accent-foreground: oklch(0.285 0.095 155);
+  --sidebar-accent: #f0f5f2;
+  --sidebar-accent-foreground: #17362d;
 
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.285 0.095 155);
+  --sidebar-border: #e4e4e4;
+  --sidebar-ring: #17362d;
 }
 
 /* =========================================================
@@ -319,53 +371,274 @@ input:disabled {
    ========================================================= */
 
 .dark {
-  --background: oklch(0.16 0.035 155);
-  --foreground: oklch(0.985 0 0);
+  --background: #14251f;
+  --foreground: #f5f7f5;
 
-  --card: oklch(0.2 0.04 155);
-  --card-foreground: oklch(0.985 0 0);
+  --card: #1b3028;
+  --card-foreground: #f5f7f5;
 
-  --popover: oklch(0.2 0.04 155);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover: #1b3028;
+  --popover-foreground: #f5f7f5;
 
-  /* Brighter green for dark-mode primary */
-  --primary: oklch(0.62 0.12 155);
-  --primary-foreground: oklch(0.16 0.035 155);
+  /* Brighter Green for Dark Mode */
+  --primary: #8bb7a0;
+  --primary-foreground: #102720;
 
-  --secondary: oklch(0.25 0.04 155);
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary: #263d33;
+  --secondary-foreground: #f5f7f5;
 
-  --muted: oklch(0.25 0.04 155);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted: #263d33;
+  --muted-foreground: #b5c1ba;
 
-  --accent: oklch(0.74 0.13 85);
-  --accent-foreground: oklch(0.16 0.035 155);
+  /* Semantic Accent */
+  --accent: #263d33;
+  --accent-foreground: #f5f7f5;
 
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: #e45b68;
 
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 16%);
 
-  --ring: oklch(0.62 0.12 155);
+  --ring: #d4af37;
 
-  --chart-1: oklch(0.62 0.12 155);
-  --chart-2: oklch(0.74 0.13 85);
-  --chart-3: oklch(0.58 0.16 145);
-  --chart-4: oklch(0.62 0.2 25);
-  --chart-5: oklch(0.75 0 0);
+  /* Charts */
+  --chart-1: #8bb7a0;
+  --chart-2: #d4af37;
+  --chart-3: #3cb371;
+  --chart-4: #e45b68;
+  --chart-5: #d1d5db;
 
-  --sidebar: oklch(0.2 0.04 155);
-  --sidebar-foreground: oklch(0.985 0 0);
+  /* Sidebar */
+  --sidebar: #1b3028;
+  --sidebar-foreground: #f5f7f5;
 
-  --sidebar-primary: oklch(0.62 0.12 155);
-  --sidebar-primary-foreground: oklch(0.16 0.035 155);
+  --sidebar-primary: #8bb7a0;
+  --sidebar-primary-foreground: #102720;
 
-  --sidebar-accent: oklch(0.25 0.04 155);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-accent: #263d33;
+  --sidebar-accent-foreground: #f5f7f5;
 
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.62 0.12 155);
+  --sidebar-border: rgb(255 255 255 / 12%);
+  --sidebar-ring: #d4af37;
 }
+
+
+/* =========================================
+   WIKENDIA AUTHENTICATION
+   ========================================= */
+
+.wikendia-auth button[type="submit"] {
+  background-color: var(--color-brand-700);
+  color: #ffffff;
+  border-color: var(--color-brand-700);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Gold hover effect */
+.wikendia-auth button[type="submit"]:not(:disabled):hover {
+  background-color: var(--color-accent-500);
+  color: var(--color-brand-700);
+  border-color: var(--color-accent-500);
+}
+
+/* Keyboard accessibility */
+.wikendia-auth button[type="submit"]:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 3px;
+}
+
+/* Disabled/loading state */
+.wikendia-auth button[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* Secondary authentication links */
+.wikendia-auth .wikendia-auth__link {
+  color: var(--color-brand-600);
+  transition: color 200ms ease;
+}
+
+.wikendia-auth .wikendia-auth__link:not(:disabled):hover {
+  color: var(--color-accent-500);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .wikendia-auth button[type="submit"],
+  .wikendia-auth .wikendia-auth__link {
+    transition: none;
+  }
+}
+
+
+
+/* =========================================================
+   WIKENDIA OFFERING TABS
+   Offering-specific active and hover colours
+   ========================================================= */
+
+.wikendia-offering-tabs {
+  background-color: var(--color-surface);
+  border-color: var(--color-brand-100);
+}
+
+.wikendia-offering-tabs__link {
+  background-color: transparent;
+  color: var(--color-brand-700);
+
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* =========================================================
+   ACTIVE TAB COLOURS
+   ========================================================= */
+
+/* STAYS — FOREST GREEN */
+
+.wikendia-offering-tabs__link[data-offering="listings"][aria-current="page"] {
+  background-color: var(--color-brand-700);
+  color: var(--color-pane-white);
+}
+
+/* EVENTS — BRAND RED */
+
+.wikendia-offering-tabs__link[data-offering="events"][aria-current="page"] {
+  background-color: var(--color-pane-red);
+  color: var(--color-pane-white);
+}
+
+/* EXPERIENCES — PREMIUM GOLD */
+
+.wikendia-offering-tabs__link[data-offering="experiences"][aria-current="page"] {
+  background-color: var(--color-accent-500);
+  color: var(--color-pane-black);
+}
+
+/* SERVICES — BLACK */
+
+.wikendia-offering-tabs__link[data-offering="services"][aria-current="page"] {
+  background-color: var(--color-pane-black);
+  color: var(--color-pane-white);
+}
+
+/* =========================================================
+   STAYS HOVER — SOFTER FOREST GREEN
+   Applies to active and inactive tabs.
+   ========================================================= */
+
+.wikendia-offering-tabs__link[data-offering="listings"]:not([aria-current="page"]):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-brand-700) 12%,
+    white
+  );
+  color: var(--color-brand-700);
+}
+
+.wikendia-offering-tabs__link[data-offering="listings"][aria-current="page"]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-brand-700) 85%,
+    white
+  );
+  color: var(--color-pane-white);
+}
+
+/* =========================================================
+   EVENTS HOVER — SOFTER BRAND RED
+   ========================================================= */
+
+.wikendia-offering-tabs__link[data-offering="events"]:not([aria-current="page"]):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-pane-red) 12%,
+    white
+  );
+  color: var(--color-pane-red);
+}
+
+.wikendia-offering-tabs__link[data-offering="events"][aria-current="page"]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-pane-red) 90%,
+    white
+  );
+  color: var(--color-pane-white);
+}
+
+/* =========================================================
+   EXPERIENCES HOVER — SOFTER PREMIUM GOLD
+   ========================================================= */
+
+.wikendia-offering-tabs__link[data-offering="experiences"]:not([aria-current="page"]):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-500) 15%,
+    white
+  );
+  color: var(--color-ink-900);
+}
+
+.wikendia-offering-tabs__link[data-offering="experiences"][aria-current="page"]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-500) 85%,
+    white
+  );
+  color: var(--color-pane-black);
+}
+
+/* =========================================================
+   SERVICES HOVER — SOFTER BLACK
+   ========================================================= */
+
+.wikendia-offering-tabs__link[data-offering="services"]:not([aria-current="page"]):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-pane-black) 12%,
+    white
+  );
+  color: var(--color-pane-black);
+}
+
+.wikendia-offering-tabs__link[data-offering="services"][aria-current="page"]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-pane-black) 85%,
+    white
+  );
+  color: var(--color-pane-white);
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.wikendia-offering-tabs__link:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .wikendia-offering-tabs__link {
+    transition: none;
+  }
+}
+
+
+
 
 /* =========================================================
    BASE LAYER

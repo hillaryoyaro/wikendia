@@ -21,7 +21,7 @@ export function ToggleRow({ id, title, checked, onChange }: ToggleRowProps) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 ${
-          checked ? "bg-brand-500" : "bg-ink-300"
+          checked ? "bg-brand-700" : "bg-ink-300"
         }`}
       >
         <span

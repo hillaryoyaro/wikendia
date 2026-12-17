@@ -7,15 +7,19 @@ import {
   LISTING_CATEGORIES,
   LISTING_SORT_IDS,
   LISTING_SORT_LABELS,
+  LISTING_TOP_RATED_MIN,
   type ListingSort,
 } from "@/config/listing.config";
 import { useQueryParams } from "@/lib/hooks/use-query-params";
+import { DEFAULT_CURRENCY } from "@/lib/utils/money";
 
 type ListingFiltersProps = {
   category?: string;
   sort: ListingSort;
   minPrice?: number;
   maxPrice?: number;
+  deals?: boolean;
+  minRating?: number;
 };
 
 const CATEGORY_TABS = [{ id: "", label: "All", icon: LayoutGrid }, ...LISTING_CATEGORIES];
@@ -26,22 +30,63 @@ const CONTROL =
 const INPUT =
   "w-full rounded-xl border border-ink-300 bg-surface px-3 py-2 text-sm text-ink-800 outline-none ring-brand-300 focus:ring-2";
 
-export function ListingFilters({ category = "", sort, minPrice, maxPrice }: ListingFiltersProps) {
+export function ListingFilters({
+  category = "",
+  sort,
+  minPrice,
+  maxPrice,
+  deals = false,
+  minRating,
+}: ListingFiltersProps) {
   const { update, pending } = useQueryParams();
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const activeFilters = (minPrice != null ? 1 : 0) + (maxPrice != null ? 1 : 0);
+  const topRated = minRating != null && minRating >= LISTING_TOP_RATED_MIN;
+  const activeFilters =
+    (minPrice != null ? 1 : 0) + (maxPrice != null ? 1 : 0) + (deals ? 1 : 0) + (topRated ? 1 : 0);
 
-  const applyPrice = (event: FormEvent<HTMLFormElement>) => {
+  const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
 
     update({
       minPrice: String(form.get("minPrice") ?? "").trim() || null,
       maxPrice: String(form.get("maxPrice") ?? "").trim() || null,
+      deals: form.get("deals") ? "1" : null,
+      minRating: form.get("topRated") ? String(LISTING_TOP_RATED_MIN) : null,
     });
     setPanelOpen(false);
   };
+
+  // The same two controls are shown beside the strip on desktop and under it on phones.
+  const controls = (
+    <>
+      <select
+        aria-label="Sort by"
+        value={sort}
+        onChange={(event) =>
+          update({ sort: event.target.value === "newest" ? null : event.target.value })
+        }
+        className={`${CONTROL} max-md:flex-1`}
+      >
+        {LISTING_SORT_IDS.map((id) => (
+          <option key={id} value={id}>
+            {LISTING_SORT_LABELS[id]}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        aria-expanded={panelOpen}
+        onClick={() => setPanelOpen((open) => !open)}
+        className={`${CONTROL} inline-flex items-center gap-2`}
+      >
+        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        Filters{activeFilters > 0 ? ` · ${activeFilters}` : ""}
+      </button>
+    </>
+  );
 
   return (
     <div aria-busy={pending} className={`transition-opacity ${pending ? "opacity-70" : ""}`}>
@@ -69,68 +114,20 @@ export function ListingFilters({ category = "", sort, minPrice, maxPrice }: List
           })}
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 pb-2 md:flex">
-          <label className="sr-only" htmlFor="listing-sort">
-            Sort by
-          </label>
-          <select
-            id="listing-sort"
-            value={sort}
-            onChange={(event) => update({ sort: event.target.value === "newest" ? null : event.target.value })}
-            className={CONTROL}
-          >
-            {LISTING_SORT_IDS.map((id) => (
-              <option key={id} value={id}>
-                {LISTING_SORT_LABELS[id]}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            aria-expanded={panelOpen}
-            onClick={() => setPanelOpen((open) => !open)}
-            className={`${CONTROL} inline-flex items-center gap-2`}
-          >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            Filters{activeFilters > 0 ? ` · ${activeFilters}` : ""}
-          </button>
-        </div>
+        <div className="hidden shrink-0 items-center gap-2 pb-2 md:flex">{controls}</div>
       </div>
 
-      {/* Same controls on phones, under the strip */}
-      <div className="mt-3 flex items-center gap-2 md:hidden">
-        <select
-          aria-label="Sort by"
-          value={sort}
-          onChange={(event) => update({ sort: event.target.value === "newest" ? null : event.target.value })}
-          className={`${CONTROL} flex-1`}
-        >
-          {LISTING_SORT_IDS.map((id) => (
-            <option key={id} value={id}>
-              {LISTING_SORT_LABELS[id]}
-            </option>
-          ))}
-        </select>
-
-        <button
-          type="button"
-          aria-expanded={panelOpen}
-          onClick={() => setPanelOpen((open) => !open)}
-          className={`${CONTROL} inline-flex items-center gap-2`}
-        >
-          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          Filters{activeFilters > 0 ? ` · ${activeFilters}` : ""}
-        </button>
-      </div>
+      <div className="mt-3 flex items-center gap-2 md:hidden">{controls}</div>
 
       {panelOpen && (
         <form
-          key={`${minPrice ?? ""}-${maxPrice ?? ""}`}
-          onSubmit={applyPrice}
+          key={`${minPrice ?? ""}-${maxPrice ?? ""}-${deals}-${minRating ?? ""}`}
+          onSubmit={applyFilters}
           className="mt-4 max-w-md rounded-2xl border border-ink-200 bg-surface p-4 shadow-sm"
         >
-          <p className="mb-3 text-sm font-semibold text-ink-900">Price per night (KES)</p>
+          <p className="mb-3 text-sm font-semibold text-ink-900">
+            Price per night ({DEFAULT_CURRENCY})
+          </p>
 
           <div className="grid grid-cols-2 gap-3">
             <input
@@ -155,11 +152,32 @@ export function ListingFilters({ category = "", sort, minPrice, maxPrice }: List
             />
           </div>
 
+          <div className="mt-4 space-y-2 border-t border-ink-200 pt-4 text-sm text-ink-800">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="deals"
+                defaultChecked={deals}
+                className="h-4 w-4 accent-brand-500"
+              />
+              Only deals
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="topRated"
+                defaultChecked={topRated}
+                className="h-4 w-4 accent-brand-500"
+              />
+              Rated {LISTING_TOP_RATED_MIN} and up
+            </label>
+          </div>
+
           <div className="mt-4 flex items-center justify-between">
             <button
               type="button"
               onClick={() => {
-                update({ minPrice: null, maxPrice: null });
+                update({ minPrice: null, maxPrice: null, deals: null, minRating: null });
                 setPanelOpen(false);
               }}
               className="text-sm font-medium text-ink-700 underline"

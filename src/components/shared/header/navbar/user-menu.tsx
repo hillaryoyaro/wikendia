@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Fragment, useState } from "react";
@@ -13,80 +14,113 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
 import {
   getUserMenuSections,
- 
   type MenuActionId,
   type MenuEntry,
   type MenuSection,
 } from "@/config/navigation.config";
+
 import type { AuthUser } from "@/features/auth/types";
+
 import { AuthDialog } from "./auth-dialog";
 import { LocaleDialog } from "./locale-dialog";
 import { UserAvatar } from "./user-avatar";
 import { useHoverMenu } from "./use-hover-menu";
 import { offerings } from "@/config/hero.config";
 
-/* ========================= SHARED STYLES ========================= */
+/* =========================================================
+   WIKENDIA NAVIGATION STYLES
+   ========================================================= */
 
+// White trigger with forest-green icon and gold focus ring.
 const TRIGGER_CLASS =
-  "inline-flex items-center gap-3 rounded-full border border-ink-200 bg-surface py-1.5 pl-3.5 pr-1.5 text-ink-700 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30";
+  "inline-flex items-center gap-3 rounded-full border border-ink-200 bg-white py-1.5 pl-3.5 pr-1.5 text-brand-500 transition-all duration-200 hover:border-brand-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2";
 
-const ROW_BASE = "block w-full cursor-pointer text-left text-sm transition hover:bg-ink-100";
+// Shared navigation row.
+const ROW_BASE =
+  "block w-full cursor-pointer text-left text-sm text-ink-700 transition-colors duration-150 hover:bg-brand-50 hover:text-brand-600 focus-visible:bg-brand-50 focus-visible:outline-none";
 
+// Section divider.
 const DIVIDER = "my-2 border-t border-ink-200";
 
+// Strong menu entries.
 const weight = (entry: MenuEntry) =>
-  entry.strong ? "font-semibold text-ink-900" : "font-normal text-ink-700";
+  entry.strong
+    ? "font-semibold text-brand-700"
+    : "font-normal text-ink-700";
 
-/* ========================= SHARED PIECES ========================= */
+/* =========================================================
+   SHARED COMPONENTS
+   ========================================================= */
 
 const TriggerContent = ({ user }: { user: AuthUser | null }) => (
   <>
-    <Menu className="h-4 w-4" aria-hidden="true" />
+    <Menu
+      className="h-4 w-4 text-brand-600"
+      strokeWidth={1.8}
+      aria-hidden="true"
+    />
     <UserAvatar user={user} className="h-8 w-8" />
   </>
 );
 
 const Identity = ({ user }: { user: AuthUser }) => (
-  <div className="flex items-center gap-3">
+  <div className="flex min-w-0 items-center gap-3">
     <UserAvatar user={user} className="h-11 w-11" />
+
     <div className="min-w-0">
-      <p className="truncate text-sm font-semibold text-ink-900">
+      <p className="truncate text-sm font-semibold text-brand-700">
         {user.name ?? "My account"}
       </p>
-      <p className="truncate text-xs text-ink-500">{user.email}</p>
+
+      <p className="truncate text-xs text-ink-500">
+        {user.email}
+      </p>
     </div>
   </div>
 );
 
-// Label plus the optional grey description line (used by "Become a host").
+// Label and optional description.
 const RowContent = ({ entry }: { entry: MenuEntry }) => (
   <span className="flex min-w-0 flex-col text-left">
     <span>{entry.label}</span>
+
     {entry.description && (
-      <span className="mt-0.5 text-xs font-normal text-ink-500">{entry.description}</span>
+      <span className="mt-0.5 text-xs font-normal text-ink-500">
+        {entry.description}
+      </span>
     )}
   </span>
 );
 
 type MenuRowsProps = {
   sections: MenuSection[];
-  rowClassName: string; // padding and shape differ between the panel and the sheet
+  rowClassName: string;
   role?: "menuitem";
   onNavigate: () => void;
   onAction: (action: MenuActionId) => void;
 };
 
-// One renderer for the desktop panel and the mobile sheet.
-const MenuRows = ({ sections, rowClassName, role, onNavigate, onAction }: MenuRowsProps) => (
+// Shared renderer for desktop and mobile menu entries.
+const MenuRows = ({
+  sections,
+  rowClassName,
+  role,
+  onNavigate,
+  onAction,
+}: MenuRowsProps) => (
   <>
     {sections.map((section, index) => (
       <Fragment key={index}>
-        {index > 0 && <div className={DIVIDER} role="separator" />}
+        {index > 0 && (
+          <div className={DIVIDER} role="separator" />
+        )}
 
         {section.map((entry) => {
-          const className = `${ROW_BASE} ${rowClassName} ${weight(entry)}`;
+          const className =
+            `${ROW_BASE} ${rowClassName} ${weight(entry)}`;
 
           return entry.type === "link" ? (
             <Link
@@ -115,9 +149,15 @@ const MenuRows = ({ sections, rowClassName, role, onNavigate, onAction }: MenuRo
   </>
 );
 
-/* ========================= MAIN ========================= */
+/* =========================================================
+   MAIN USER MENU
+   ========================================================= */
 
-export const UserMenu = ({ user }: { user: AuthUser | null }) => {
+export const UserMenu = ({
+  user,
+}: {
+  user: AuthUser | null;
+}) => {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [localeOpen, setLocaleOpen] = useState(false);
@@ -125,12 +165,21 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
   const menu = useHoverMenu();
   const sections = getUserMenuSections(user);
 
-  // Every action row in the menu ends up here.
+  // Handle menu actions.
   const runAction = (action: MenuActionId) => {
     setSheetOpen(false);
-    if (action === "signOut") void signOut({ callbackUrl: "/" });
-    if (action === "openAuth") setAuthOpen(true);
-    if (action === "openLocale") setLocaleOpen(true);
+
+    if (action === "signOut") {
+      void signOut({ callbackUrl: "/" });
+    }
+
+    if (action === "openAuth") {
+      setAuthOpen(true);
+    }
+
+    if (action === "openLocale") {
+      setLocaleOpen(true);
+    }
   };
 
   const runDesktopAction = (action: MenuActionId) => {
@@ -140,7 +189,11 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
 
   return (
     <div className="flex items-center">
-      {/* ---------- DESKTOP: hover and click menu ---------- */}
+
+      {/* =====================================================
+          DESKTOP: HOVER AND CLICK MENU
+          ===================================================== */}
+
       <div
         ref={menu.containerRef}
         {...menu.hoverProps}
@@ -158,20 +211,24 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
         </button>
 
         {menu.open && (
-          // pt-2 is an invisible bridge, so the pointer never leaves the container
-          // while moving from the button down to the panel.
+          // Invisible bridge prevents the menu closing
+          // while moving the pointer from trigger to panel.
           <div className="absolute right-0 top-full z-50 pt-2">
             <div
               role="menu"
               aria-label="Account menu"
-              className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto rounded-2xl border border-ink-200 bg-surface py-2 shadow-xl"
+              className="max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto rounded-2xl border border-ink-200 bg-white py-2 shadow-xl shadow-brand-900/10"
             >
               {user && (
                 <>
-                  <div className="px-4 py-3">
+                  <div className="bg-brand-50/70 px-4 py-3">
                     <Identity user={user} />
                   </div>
-                  <div className={DIVIDER} role="separator" />
+
+                  <div
+                    className={DIVIDER}
+                    role="separator"
+                  />
                 </>
               )}
 
@@ -187,9 +244,15 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
         )}
       </div>
 
-      {/* ---------- MOBILE: sheet ---------- */}
+      {/* =====================================================
+          MOBILE: SHEET MENU
+          ===================================================== */}
+
       <div className="md:hidden">
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <Sheet
+          open={sheetOpen}
+          onOpenChange={setSheetOpen}
+        >
           <SheetTrigger
             render={
               <button
@@ -202,19 +265,29 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
             <TriggerContent user={user} />
           </SheetTrigger>
 
-          <SheetContent side="right" className="w-[320px] overflow-y-auto bg-surface">
+          <SheetContent
+            side="right"
+            className="w-[320px] overflow-y-auto border-l border-ink-200 bg-white"
+          >
             <SheetHeader className="text-left">
               {user ? (
                 <>
-                  <SheetTitle className="sr-only">Account menu</SheetTitle>
+                  <SheetTitle className="sr-only">
+                    Account menu
+                  </SheetTitle>
+
                   <SheetDescription className="sr-only">
                     Signed in as {user.email}
                   </SheetDescription>
+
                   <Identity user={user} />
                 </>
               ) : (
                 <>
-                  <SheetTitle>Welcome to Wikendia</SheetTitle>
+                  <SheetTitle className="text-brand-700">
+                    Welcome to Wikendia
+                  </SheetTitle>
+
                   <SheetDescription>
                     Log in or create an account to continue.
                   </SheetDescription>
@@ -223,13 +296,13 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
             </SheetHeader>
 
             <nav className="mt-6 flex flex-col">
-              {/* The centered nav is hidden on small screens, so list it here */}
+              {/* Offering navigation */}
               {offerings.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setSheetOpen(false)}
-                  className={`${ROW_BASE} rounded-xl px-4 py-3 font-normal text-ink-700`}
+                  className={`${ROW_BASE} rounded-xl px-4 py-3 font-normal`}
                 >
                   {item.label}
                 </Link>
@@ -237,6 +310,7 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
 
               <div className={DIVIDER} />
 
+              {/* Account navigation */}
               <MenuRows
                 sections={sections}
                 rowClassName="rounded-xl px-4 py-3"
@@ -248,9 +322,21 @@ export const UserMenu = ({ user }: { user: AuthUser | null }) => {
         </Sheet>
       </div>
 
-      {/* Dialogs live outside the menu and sheet so they stay mounted when those close */}
-      {!user && <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />}
-      <LocaleDialog open={localeOpen} onOpenChange={setLocaleOpen} />
+      {/* =====================================================
+          DIALOGS
+          ===================================================== */}
+
+      {!user && (
+        <AuthDialog
+          open={authOpen}
+          onOpenChange={setAuthOpen}
+        />
+      )}
+
+      <LocaleDialog
+        open={localeOpen}
+        onOpenChange={setLocaleOpen}
+      />
     </div>
   );
 };
