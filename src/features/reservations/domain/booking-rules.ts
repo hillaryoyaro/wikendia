@@ -6,20 +6,26 @@
  * ============================================================================
  */
 
+
 /**
  * Guest limits
  */
 export const MIN_ADULTS = 1;
-export const MIN_CHILDREN = 0;
-export const MIN_INFANTS = 0;
+export const MAX_ADULTS = 20;
 
-export const MAX_INFANTS = 5;
+export const MAX_CHILDREN = 10;
+export const MAX_CHILD_AGE = 17; // a child is 0 to 17 years old at check-out
+export const INFANT_MAX_AGE = 1; // ages 0 and 1: sleeps in a cot, doesn't count toward capacity
+
+export const MIN_ROOMS = 1;
+export const MAX_ROOMS = 10;
 
 /**
  * Reservation constraints
  */
 export const MIN_BOOKING_NIGHTS = 1;
-export const MAX_BOOKING_NIGHTS = 365;
+export const MAX_BOOKING_NIGHTS = 30;
+
 
 /**
  * Pricing

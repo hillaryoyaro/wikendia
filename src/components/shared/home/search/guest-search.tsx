@@ -1,11 +1,27 @@
 
 "use client";
 
+import {
+  ageSelectId,
+  DEFAULT_GUESTS,
+  getGuestLabel,
+  type GuestState,
+} from "@/components/shared/home/guests/guest-state";
 import { GuestPanel } from "./guest-panel";
-import { DEFAULT_GUESTS, searchPanelId } from "./search-constants";
-import { SearchItem } from "./search-item";
-import { SearchPanel } from "./search-panel";
-import type { GuestState, PanelControl } from "./search-types";
+import { GUEST_FIELDS_ID, searchPanelId } from "../search/search-constants";
+import { SearchItem } from "../search/search-item";
+import { SearchPanel } from "../search/search-panel";
+import type { PanelControl } from "../search/search-types";
+
+// Moves focus to the first child whose age is still empty.
+// Returns false when no missing age is found.
+export function focusFirstMissingAge(childAges: GuestState["childAges"]) {
+  const index = childAges.findIndex((age) => age === null);
+  if (index === -1) return false;
+
+  document.getElementById(ageSelectId(GUEST_FIELDS_ID, index))?.focus();
+  return true;
+}
 
 interface GuestSearchProps extends PanelControl {
   guests: GuestState;
@@ -21,54 +37,29 @@ export function GuestSearch({
 }: GuestSearchProps) {
   const panelId = searchPanelId("who");
 
-  // Count adults and children as guests.
-  const guestCount = guests.adults + guests.children;
-
-  // Keep infants and pets separate from the guest count.
-  const getWhoLabel = () => {
-    const parts: string[] = [];
-
-    if (guestCount > 0) {
-      parts.push(
-        `${guestCount} ${guestCount === 1 ? "guest" : "guests"}`
-      );
-    }
-
-    if (guests.infants > 0) {
-      parts.push(
-        `${guests.infants} ${guests.infants === 1 ? "infant" : "infants"}`
-      );
-    }
-
-    if (guests.pets) {
-      parts.push("1 pet");
-    }
-
-    return parts.join(", ");
-  };
-
-  // Determine whether the selection differs from the defaults.
+  // Check whether the guest selection differs from the defaults.
   const hasSelection =
     guests.adults !== DEFAULT_GUESTS.adults ||
-    guests.children !== DEFAULT_GUESTS.children ||
-    guests.infants !== DEFAULT_GUESTS.infants ||
+    guests.childAges.length !== DEFAULT_GUESTS.childAges.length ||
     guests.rooms !== DEFAULT_GUESTS.rooms ||
-    guests.holiday !== DEFAULT_GUESTS.holiday ||
-    guests.pets !== DEFAULT_GUESTS.pets;
+    guests.pets !== DEFAULT_GUESTS.pets ||
+    guests.holiday !== DEFAULT_GUESTS.holiday;
 
-  // Show Add guests until the user changes the default selection.
-  const label = hasSelection ? getWhoLabel() : "Add guests";
-
-  // Reset all guest options to their original defaults.
+  // Reset guest selection to the original default state.
   const handleClear = () => {
     onChange({ ...DEFAULT_GUESTS });
   };
+
+  // Show Add guests until the user changes the default selection.
+  const guestLabel = hasSelection
+    ? getGuestLabel(guests)
+    : "Add guests";
 
   return (
     <div>
       <SearchItem
         title="Who"
-        value={label}
+        value={guestLabel}
         filled={hasSelection}
         open={open}
         controls={panelId}
@@ -81,7 +72,7 @@ export function GuestSearch({
           id={panelId}
           label="Choose guests"
           align="end"
-          className="md:w-[360px]"
+          className="md:max-h-[70dvh] md:w-[380px] md:overflow-y-auto"
         >
           <GuestPanel
             guests={guests}

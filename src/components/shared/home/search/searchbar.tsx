@@ -1,15 +1,23 @@
+
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import type { DateRange } from "react-day-picker";
 
+import { hasMissingAges } from "@/features/reservations/domain/guests";
 import { DateSearch } from "./date-search";
-import { GuestSearch } from "./guest-search";
+import { focusFirstMissingAge, GuestSearch } from "./guest-search";
 import { LocationSearch } from "./location-search";
 import { SearchButton } from "./search-button";
 import { SEARCH_ROUTE } from "./search-constants";
-import { SearchOverlay } from "./search-overlay";
 import { buildSearchQuery, parseSearchQuery } from "./search-params";
 import type {
   ActiveSearchPanel,
@@ -18,63 +26,138 @@ import type {
   SearchPanelId,
 } from "./search-types";
 
+interface PointerStart {
+  pointerId: number;
+  x: number;
+  y: number;
+  isOutside: boolean;
+}
+
+const SCROLL_THRESHOLD = 10;
+
 export function SearchBar({ initial = {} }: SearchBarProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const pointerStartRef = useRef<PointerStart | null>(null);
 
   // Values from the URL seed the state once.
   const [seed] = useState(() => parseSearchQuery(initial));
   const [location, setLocation] = useState(seed.location);
   const [range, setRange] = useState<DateRange | undefined>(seed.range);
   const [guests, setGuests] = useState<GuestState>(seed.guests);
-  const [activePanel, setActivePanel] = useState<ActiveSearchPanel>(null);
+  const [activePanel, setActivePanel] =
+    useState<ActiveSearchPanel>(null);
 
   const query = useMemo(
     () => buildSearchQuery({ location, range, guests }),
     [location, range, guests]
   );
 
-  const closePanel = useCallback(() => setActivePanel(null), []);
+  const closePanel = useCallback(() => {
+    setActivePanel(null);
+  }, []);
+
   const isOpen = activePanel !== null;
 
-  // Props every field receives, built once per field.
+  // Props every field receives.
   const panel = (id: SearchPanelId) => ({
     open: activePanel === id,
     onOpen: () => setActivePanel(id),
     onClose: closePanel,
   });
 
-  // Click outside and Escape close the open panel.
+  // Close on outside clicks, but ignore scrolling gestures.
   useEffect(() => {
     if (!isOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) closePanel();
+      const isOutside =
+        !containerRef.current?.contains(event.target as Node);
+
+      if (!isOutside) {
+        pointerStartRef.current = null;
+        return;
+      }
+
+      pointerStartRef.current = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        isOutside,
+      };
     };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      const start = pointerStartRef.current;
+
+      if (!start || start.pointerId !== event.pointerId) return;
+
+      pointerStartRef.current = null;
+
+      const deltaX = Math.abs(event.clientX - start.x);
+      const deltaY = Math.abs(event.clientY - start.y);
+
+      const hasScrolled =
+        deltaX > SCROLL_THRESHOLD || deltaY > SCROLL_THRESHOLD;
+
+      const isStillOutside =
+        !containerRef.current?.contains(event.target as Node);
+
+      // Only close when the user clicks outside without scrolling.
+      if (start.isOutside && isStillOutside && !hasScrolled) {
+        closePanel();
+      }
+    };
+
+    const handlePointerCancel = () => {
+      // A cancelled pointer can happen during touch scrolling.
+      // Never close the panel for a cancelled gesture.
+      pointerStartRef.current = null;
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closePanel();
+      if (event.key === "Escape") {
+        pointerStartRef.current = null;
+        closePanel();
+      }
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("pointerup", handlePointerUp);
+    document.addEventListener("pointercancel", handlePointerCancel);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("pointercancel", handlePointerCancel);
       document.removeEventListener("keydown", handleKeyDown);
+
+      pointerStartRef.current = null;
     };
   }, [isOpen, closePanel]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // A child without an age can't be priced.
+    // Reopen the guests panel and focus the missing age field.
+    if (hasMissingAges(guests.childAges)) {
+      setActivePanel("who");
+
+      window.setTimeout(() => {
+        focusFirstMissingAge(guests.childAges);
+      }, 0);
+
+      return;
+    }
+
     closePanel();
     router.push(`${SEARCH_ROUTE}?${query.toString()}`);
   };
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <SearchOverlay open={isOpen} onClose={closePanel} />
-
-      {/* action + hidden inputs: the search still works if JavaScript fails to load */}
       <form
         action={SEARCH_ROUTE}
         method="get"
@@ -91,16 +174,24 @@ export function SearchBar({ initial = {} }: SearchBarProps) {
         <DateSearch
           range={range}
           onChange={setRange}
-          onNext={() => setActivePanel("who")}
           {...panel("when")}
         />
 
-        <GuestSearch guests={guests} onChange={setGuests} {...panel("who")} />
+        <GuestSearch
+          guests={guests}
+          onChange={setGuests}
+          {...panel("who")}
+        />
 
         <SearchButton expanded={isOpen} />
 
         {[...query.entries()].map(([name, value]) => (
-          <input key={name} type="hidden" name={name} value={value} />
+          <input
+            key={name}
+            type="hidden"
+            name={name}
+            value={value}
+          />
         ))}
       </form>
     </div>

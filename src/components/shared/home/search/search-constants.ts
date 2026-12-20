@@ -1,16 +1,8 @@
-
-import type { GuestState, SearchPanelId } from "./search-types";
+import type { SearchPanelId } from "./search-types";
 
 export const SEARCH_ROUTE = "/listings";
 
-export const DEFAULT_GUESTS: GuestState = {
-  adults: 1,
-  children: 0,
-  infants: 0,
-  rooms: 1,
-  holiday: false,
-  pets: false,
-};
+// Prefix of the guest fields' DOM ids (used to focus a child's empty age dropdown).
+export const GUEST_FIELDS_ID = "search-guests";
 
-export const searchPanelId = (panel: SearchPanelId) =>
-  `search-panel-${panel}`;
+export const searchPanelId = (panel: SearchPanelId) => `search-panel-${panel}`;

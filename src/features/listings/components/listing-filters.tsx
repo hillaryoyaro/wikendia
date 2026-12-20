@@ -5,13 +5,14 @@ import { LayoutGrid, SlidersHorizontal } from "lucide-react";
 
 import {
   LISTING_CATEGORIES,
+  LISTING_RATING_OPTIONS,
   LISTING_SORT_IDS,
   LISTING_SORT_LABELS,
-  LISTING_TOP_RATED_MIN,
   type ListingSort,
 } from "@/config/listing.config";
 import { useQueryParams } from "@/lib/hooks/use-query-params";
 import { DEFAULT_CURRENCY } from "@/lib/utils/money";
+import { RatingStars } from "./rating-stars";
 
 type ListingFiltersProps = {
   category?: string;
@@ -19,6 +20,7 @@ type ListingFiltersProps = {
   minPrice?: number;
   maxPrice?: number;
   deals?: boolean;
+  pets?: boolean;
   minRating?: number;
 };
 
@@ -30,20 +32,28 @@ const CONTROL =
 const INPUT =
   "w-full rounded-xl border border-ink-300 bg-surface px-3 py-2 text-sm text-ink-800 outline-none ring-brand-300 focus:ring-2";
 
+const RADIO = "h-4 w-4 accent-brand-500";
+
 export function ListingFilters({
   category = "",
   sort,
   minPrice,
   maxPrice,
   deals = false,
+  pets = false,
   minRating,
 }: ListingFiltersProps) {
   const { update, pending } = useQueryParams();
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const topRated = minRating != null && minRating >= LISTING_TOP_RATED_MIN;
   const activeFilters =
-    (minPrice != null ? 1 : 0) + (maxPrice != null ? 1 : 0) + (deals ? 1 : 0) + (topRated ? 1 : 0);
+    (minPrice != null ? 1 : 0) +
+    (maxPrice != null ? 1 : 0) +
+    (deals ? 1 : 0) +
+    (pets ? 1 : 0) +
+    (minRating != null ? 1 : 0);
+
+  const ratingMatchesOption = LISTING_RATING_OPTIONS.some((value) => value === minRating);
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,7 +63,8 @@ export function ListingFilters({
       minPrice: String(form.get("minPrice") ?? "").trim() || null,
       maxPrice: String(form.get("maxPrice") ?? "").trim() || null,
       deals: form.get("deals") ? "1" : null,
-      minRating: form.get("topRated") ? String(LISTING_TOP_RATED_MIN) : null,
+      pets: form.get("pets") ? "1" : null,
+      minRating: String(form.get("minRating") ?? "") || null,
     });
     setPanelOpen(false);
   };
@@ -121,7 +132,7 @@ export function ListingFilters({
 
       {panelOpen && (
         <form
-          key={`${minPrice ?? ""}-${maxPrice ?? ""}-${deals}-${minRating ?? ""}`}
+          key={`${minPrice ?? ""}-${maxPrice ?? ""}-${deals}-${pets}-${minRating ?? ""}`}
           onSubmit={applyFilters}
           className="mt-4 max-w-md rounded-2xl border border-ink-200 bg-surface p-4 shadow-sm"
         >
@@ -152,6 +163,35 @@ export function ListingFilters({
             />
           </div>
 
+          <fieldset className="mt-4 border-t border-ink-200 pt-4">
+            <legend className="mb-2 text-sm font-semibold text-ink-900">Customer rating</legend>
+
+            {LISTING_RATING_OPTIONS.map((value) => (
+              <label key={value} className="flex items-center gap-2 py-1 text-sm text-ink-800">
+                <input
+                  type="radio"
+                  name="minRating"
+                  value={value}
+                  defaultChecked={minRating === value}
+                  className={RADIO}
+                />
+                <RatingStars rating={value} className="h-4 w-4" />
+                <span>{value} &amp; up</span>
+              </label>
+            ))}
+
+            <label className="flex items-center gap-2 py-1 text-sm text-ink-800">
+              <input
+                type="radio"
+                name="minRating"
+                value=""
+                defaultChecked={!ratingMatchesOption}
+                className={RADIO}
+              />
+              Any rating
+            </label>
+          </fieldset>
+
           <div className="mt-4 space-y-2 border-t border-ink-200 pt-4 text-sm text-ink-800">
             <label className="flex items-center gap-2">
               <input
@@ -165,11 +205,11 @@ export function ListingFilters({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                name="topRated"
-                defaultChecked={topRated}
+                name="pets"
+                defaultChecked={pets}
                 className="h-4 w-4 accent-brand-500"
               />
-              Rated {LISTING_TOP_RATED_MIN} and up
+              Pets allowed
             </label>
           </div>
 
@@ -177,7 +217,7 @@ export function ListingFilters({
             <button
               type="button"
               onClick={() => {
-                update({ minPrice: null, maxPrice: null, deals: null, minRating: null });
+                update({ minPrice: null, maxPrice: null, deals: null, pets: null, minRating: null });
                 setPanelOpen(false);
               }}
               className="text-sm font-medium text-ink-700 underline"

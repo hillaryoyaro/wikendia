@@ -3,11 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { MAX_STAY_NIGHTS, listingHref } from "@/config/listing.config";
+import { PET_FRIENDLY_AMENITY, listingHref } from "@/config/listing.config";
+import {
+  MAX_BOOKING_NIGHTS,
+  MIN_BOOKING_NIGHTS,
+} from "@/features/reservations/domain/booking-rules";
+import { getPartyProblem, tryParseAges } from "@/features/reservations/domain/guests";
 import { getCurrentUser } from "@/lib/auth/session";
+import { prisma } from "@/lib/prisma";
 import { countNights, localDayToUtc, parseDayString } from "@/lib/utils/day";
 import { readForm } from "@/lib/utils/form";
-import { prisma } from "@/lib/prisma";
 
 export type ReserveState = { success: boolean; message?: string };
 
@@ -19,7 +24,10 @@ export async function reserveListing(
   _prev: ReserveState,
   formData: FormData
 ): Promise<ReserveState> {
-  const raw = readForm(formData, ["listingId", "checkIn", "checkOut", "guests"] as const);
+  const raw = readForm(
+    formData,
+    ["listingId", "checkIn", "checkOut", "adults", "ages", "pets"] as const
+  );
 
   const user = await getCurrentUser();
   if (!user) {
@@ -28,15 +36,17 @@ export async function reserveListing(
 
   const checkIn = parseDayString(raw.checkIn);
   const checkOut = parseDayString(raw.checkOut);
-  const guests = Number(raw.guests);
+  const adults = Number(raw.adults);
+  const childAges = tryParseAges(raw.ages);
+  const hasPets = raw.pets === "1";
 
   if (!raw.listingId || !checkIn || !checkOut) return fail("Choose your check-in and check-out dates.");
-  if (!Number.isInteger(guests) || guests < 1) return fail("Choose how many guests are coming.");
+  if (!childAges) return fail("Choose a valid age for each child.");
   if (checkIn < localDayToUtc(new Date())) return fail("Check-in can't be in the past.");
 
   const nights = countNights(checkIn, checkOut);
-  if (nights < 1) return fail("A stay needs at least one night.");
-  if (nights > MAX_STAY_NIGHTS) return fail(`Stays are limited to ${MAX_STAY_NIGHTS} nights.`);
+  if (nights < MIN_BOOKING_NIGHTS) return fail("A stay needs at least one night.");
+  if (nights > MAX_BOOKING_NIGHTS) return fail(`Stays are limited to ${MAX_BOOKING_NIGHTS} nights.`);
 
   let outcome: Outcome;
   try {
@@ -46,13 +56,25 @@ export async function reserveListing(
 
       const listing = await tx.listing.findUnique({
         where: { id: raw.listingId },
-        select: { userId: true, guestCount: true, pricePerNight: true },
+        select: {
+          userId: true,
+          guestCount: true,
+          pricePerNight: true,
+          isPublished: true,
+          amenities: true,
+        },
       });
 
-      if (!listing) return { ok: false, message: "This place is no longer available." };
+      if (!listing || !listing.isPublished) {
+        return { ok: false, message: "This place is no longer available." };
+      }
       if (listing.userId === user.id) return { ok: false, message: "You can't book your own listing." };
-      if (guests > listing.guestCount) {
-        return { ok: false, message: `This place sleeps up to ${listing.guestCount} guests.` };
+
+      const problem = getPartyProblem({ adults, childAges }, listing.guestCount);
+      if (problem) return { ok: false, message: problem };
+
+      if (hasPets && !listing.amenities.includes(PET_FRIENDLY_AMENITY)) {
+        return { ok: false, message: "This place doesn't allow pets." };
       }
 
       const clashes = await tx.reservation.count({
@@ -67,6 +89,9 @@ export async function reserveListing(
           startDate: checkIn,
           endDate: checkOut,
           totalPrice: listing.pricePerNight * nights,
+          adults,
+          childAges, // saved with the booking: one age per child at check-out
+          hasPets,
         },
       });
       return { ok: true };

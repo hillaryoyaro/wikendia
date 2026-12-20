@@ -1,28 +1,44 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useState, type MouseEvent } from "react";
 import { addDays, differenceInCalendarDays, format, isSameDay, startOfToday } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
+import { GuestFields } from "@/components/shared/home/guests/guest-fields";
+import {
+  getGuestLabel,
+  parseGuests,
+  type GuestState,
+} from "@/components/shared/home/guests/guest-state";
 import { Calendar } from "@/components/ui/calendar";
 import {
   reserveListing,
   type ReserveState,
 } from "@/features/reservations/actions/reserve-listing";
+import { getPartyProblem, serializeAges } from "@/features/reservations/domain/guests";
 import { localDayFromString, toDayString } from "@/lib/utils/day";
 import { formatMoney } from "@/lib/utils/money";
 import { plural } from "@/lib/utils/plural";
 import type { BookedRange } from "../types";
+import { PriceBlock } from "./price-block";
 
 type ListingBookingCardProps = {
   listingId: string;
   pricePerNight: number;
+  listPrice?: number | null;
   maxGuests: number;
+  petsAllowed: boolean;
   bookedRanges: BookedRange[];
-  initial: { checkIn?: string; checkOut?: string; guests?: string };
+  initial: {
+    checkIn?: string;
+    checkOut?: string;
+    adults?: string;
+    ages?: string;
+    pets?: string;
+  };
 };
 
-const DATE_BOX =
+const FIELD_BOX =
   "flex flex-col rounded-xl border border-ink-300 px-3 py-2 text-left transition hover:border-ink-900";
 
 const FIRST_STATE: ReserveState = { success: false };
@@ -30,7 +46,9 @@ const FIRST_STATE: ReserveState = { success: false };
 export function ListingBookingCard({
   listingId,
   pricePerNight,
+  listPrice,
   maxGuests,
+  petsAllowed,
   bookedRanges,
   initial,
 }: ListingBookingCardProps) {
@@ -41,10 +59,20 @@ export function ListingBookingCard({
     const to = localDayFromString(initial.checkOut);
     return from ? { from, to: to && to > from ? to : undefined } : undefined;
   });
-  const [guests, setGuests] = useState(() =>
-    Math.min(maxGuests, Math.max(1, Number(initial.guests) || 1))
-  );
+
+  // The same parser the search bar uses, so the search's guests carry straight over.
+  const [guests, setGuests] = useState<GuestState>(() => {
+    const parsed = parseGuests({ adults: initial.adults, ages: initial.ages, pets: initial.pets });
+    return {
+      ...parsed,
+      adults: Math.min(parsed.adults, maxGuests),
+      pets: petsAllowed && parsed.pets,
+    };
+  });
+
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [guestsOpen, setGuestsOpen] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Booked nights as inclusive [from, to] ranges for the calendar.
@@ -81,22 +109,38 @@ export function ListingBookingCard({
 
   const nights = range?.from && range.to ? differenceInCalendarDays(range.to, range.from) : 0;
   const total = nights * pricePerNight;
-  const message = notice ?? state.message;
+  const savings = listPrice && listPrice > pricePerNight ? (listPrice - pricePerNight) * nights : 0;
+
+  // The same rule the server enforces, so problems show before the request is sent.
+  const problem = getPartyProblem(guests, maxGuests);
+  const message = notice ?? (showErrors ? problem : null) ?? state.message;
 
   const dateLabel = (date?: Date) => (date ? format(date, "MMM d, yyyy") : "Add date");
 
+  const handleReserve = (event: MouseEvent<HTMLButtonElement>) => {
+    if (nights === 0) {
+      event.preventDefault();
+      setCalendarOpen(true);
+      return;
+    }
+
+    if (problem) {
+      event.preventDefault();
+      setShowErrors(true);
+      setGuestsOpen(true);
+    }
+  };
+
   return (
     <form action={formAction} className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-lg">
-      <p className="text-xl font-semibold text-ink-900">
-        {formatMoney(pricePerNight)} <span className="text-sm font-normal text-ink-600">night</span>
-      </p>
+      <PriceBlock price={pricePerNight} listPrice={listPrice} unit="night" size="lg" />
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setCalendarOpen((open) => !open)} className={DATE_BOX}>
+        <button type="button" onClick={() => setCalendarOpen((open) => !open)} className={FIELD_BOX}>
           <span className="text-[11px] font-semibold uppercase text-ink-900">Check-in</span>
           <span className="text-sm text-ink-700">{dateLabel(range?.from)}</span>
         </button>
-        <button type="button" onClick={() => setCalendarOpen((open) => !open)} className={DATE_BOX}>
+        <button type="button" onClick={() => setCalendarOpen((open) => !open)} className={FIELD_BOX}>
           <span className="text-[11px] font-semibold uppercase text-ink-900">Check-out</span>
           <span className="text-sm text-ink-700">{dateLabel(range?.to)}</span>
         </button>
@@ -116,27 +160,35 @@ export function ListingBookingCard({
       )}
 
       <div className="mt-2">
-        <label htmlFor="booking-guests" className="sr-only">
-          Guests
-        </label>
-        <select
-          id="booking-guests"
-          value={guests}
-          onChange={(event) => setGuests(Number(event.target.value))}
-          className="w-full rounded-xl border border-ink-300 bg-surface px-3 py-3 text-sm text-ink-800 outline-none focus:ring-2 focus:ring-brand-300"
+        <button
+          type="button"
+          aria-expanded={guestsOpen}
+          onClick={() => setGuestsOpen((open) => !open)}
+          className={`${FIELD_BOX} w-full`}
         >
-          {Array.from({ length: maxGuests }, (_, index) => index + 1).map((count) => (
-            <option key={count} value={count}>
-              {plural(count, "guest")}
-            </option>
-          ))}
-        </select>
+          <span className="text-[11px] font-semibold uppercase text-ink-900">Guests</span>
+          <span className="text-sm text-ink-700">{getGuestLabel(guests, { showRooms: false })}</span>
+        </button>
+
+        {guestsOpen && (
+          <div className="mt-2 rounded-2xl border border-ink-200 p-3">
+            <GuestFields
+              idPrefix="booking-guests"
+              value={guests}
+              onChange={setGuests}
+              showErrors
+              fields={{ rooms: false, toggles: petsAllowed ? ["pets"] : [] }}
+            />
+          </div>
+        )}
       </div>
 
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="checkIn" value={range?.from ? toDayString(range.from) : ""} />
       <input type="hidden" name="checkOut" value={range?.to ? toDayString(range.to) : ""} />
-      <input type="hidden" name="guests" value={guests} />
+      <input type="hidden" name="adults" value={guests.adults} />
+      <input type="hidden" name="ages" value={serializeAges(guests.childAges)} />
+      <input type="hidden" name="pets" value={guests.pets ? "1" : ""} />
 
       {message && (
         <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-600">
@@ -146,8 +198,8 @@ export function ListingBookingCard({
 
       {/* Without dates the button opens the calendar instead of failing a submit. */}
       <button
-        type={nights > 0 ? "submit" : "button"}
-        onClick={nights > 0 ? undefined : () => setCalendarOpen(true)}
+        type="submit"
+        onClick={handleReserve}
         disabled={pending}
         className="mt-4 w-full rounded-xl bg-brand-500 px-4 py-3 font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-70"
       >
@@ -163,6 +215,12 @@ export function ListingBookingCard({
             </span>
             <span>{formatMoney(total)}</span>
           </div>
+          {savings > 0 && (
+            <div className="flex justify-between text-green-700">
+              <span>Savings vs list price</span>
+              <span>−{formatMoney(savings)}</span>
+            </div>
+          )}
           <div className="flex justify-between border-t border-ink-200 pt-3 font-semibold text-ink-900">
             <span>Total</span>
             <span>{formatMoney(total)}</span>

@@ -9,7 +9,7 @@ import { ListingGrid } from "./listing-grid";
 import { ListingPagination } from "./listing-pagination";
 
 // Search details that follow the person to the listing page, so its booking card is prefilled.
-const CARRIED_KEYS = ["checkIn", "checkOut", "guests"] as const;
+const CARRIED_KEYS = ["checkIn", "checkOut", "adults", "ages", "pets"] as const;
 
 type ListingResultsProps = { filters: ListingFilters; query: Record<string, string> };
 

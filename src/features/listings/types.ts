@@ -23,12 +23,13 @@ export type ListingFilters = {
   location?: string;
   checkIn?: Date; // UTC midnight
   checkOut?: Date;
-  guests?: number;
+  guests?: number; // capacity total: adults plus children aged 2 and over
   rooms?: number;
   category?: string;
   minPrice?: number;
   maxPrice?: number;
   deals?: boolean; // only listings with a discount
+  pets?: boolean; // only places that allow pets
   minRating?: number; // average rating at or above
   featured?: boolean; // only featured listings (set by home rows, not by the URL)
   sort: ListingSort;

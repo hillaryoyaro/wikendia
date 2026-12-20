@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PET_FRIENDLY_AMENITY } from "@/config/listing.config";
 import { ListingBookingCard } from "@/features/listings/components/listing-booking-card";
 import { ListingGallery } from "@/features/listings/components/listing-gallery";
 import { ListingInfo } from "@/features/listings/components/listing-info";
@@ -83,8 +84,15 @@ export default async function ListingPage({ params, searchParams }: ListingPageP
               pricePerNight={listing.pricePerNight}
               listPrice={listing.listPrice}
               maxGuests={listing.guestCount}
+              petsAllowed={listing.amenities.includes(PET_FRIENDLY_AMENITY)}
               bookedRanges={bookedRanges}
-              initial={{ checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests }}
+              initial={{
+                checkIn: query.checkIn,
+                checkOut: query.checkOut,
+                adults: query.adults,
+                ages: query.ages,
+                pets: query.pets,
+              }}
             />
           )}
         </aside>

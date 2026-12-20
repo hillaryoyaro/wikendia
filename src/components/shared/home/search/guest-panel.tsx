@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 
+import { GuestFields } from "@/components/shared/home/guests/guest-fields";
+import type { GuestState } from "@/components/shared/home/guests/guest-state";
 import { SUPPORT_HREF } from "@/config/navigation.config";
-import { GUEST_LIMITS, GUEST_ROWS, GUEST_TOGGLES } from "./guest-constants";
-import { GuestCounter } from "./guest-counter";
-import { ToggleRow } from "./toggle-row";
-import type { GuestState } from "./search-types";
+import { hasMissingAges } from "@/features/reservations/domain/guests";
+import { GUEST_FIELDS_ID } from "./search-constants";
 
 interface GuestPanelProps {
   guests: GuestState;
@@ -15,47 +15,37 @@ interface GuestPanelProps {
 }
 
 export function GuestPanel({ guests, onChange, onDone }: GuestPanelProps) {
-  // One setter for every field. Nothing else changes when one counter changes.
-  const update = <K extends keyof GuestState>(key: K, value: GuestState[K]) =>
-    onChange({ ...guests, [key]: value });
+  // Adults and rooms always have a value, so the only thing that can be missing is an age.
+  const missingAge = hasMissingAges(guests.childAges);
 
   return (
     <div>
-      <div className="divide-y divide-ink-200">
-        {GUEST_ROWS.map(({ key, ...row }) => (
-          <GuestCounter
-            key={key}
-            {...row}
-            {...GUEST_LIMITS[key]}
-            value={guests[key]}
-            onChange={(value) => update(key, value)}
-          />
-        ))}
-      </div>
+      {/* showErrors: an empty age shows "Select age" right away, not only after Done */}
+      <GuestFields idPrefix={GUEST_FIELDS_ID} value={guests} onChange={onChange} showErrors />
 
-      <div className="mt-2 border-t border-ink-200 pt-1">
-        {GUEST_TOGGLES.map(({ key, title }) => (
-          <ToggleRow
-            key={key}
-            id={`guest-toggle-${key}`}
-            title={title}
-            checked={guests[key]}
-            onChange={(checked) => update(key, checked)}
-          />
-        ))}
+      {guests.pets && (
+        <p className="pb-2 text-xs text-ink-500">Only places that allow pets are shown.</p>
+      )}
 
-        <p className="pb-3 text-xs text-ink-500">
-          Assistance animals aren’t considered pets.{" "}
-          <Link href={SUPPORT_HREF} className="font-medium text-brand-600 hover:underline">
-            Read more about traveling with assistance animals
-          </Link>
+      <p className="pb-3 text-xs text-ink-500">
+        Assistance animals aren’t considered pets.{" "}
+        <Link href={SUPPORT_HREF} className="font-medium text-brand-600 hover:underline">
+          Read more about traveling with assistance animals
+        </Link>
+      </p>
+
+      {missingAge && (
+        <p id="guest-done-hint" role="status" className="pb-2 text-xs font-medium text-red-600">
+          Select the age of every child to continue.
         </p>
-      </div>
+      )}
 
       <button
         type="button"
         onClick={onDone}
-        className="w-full rounded-xl bg-brand-500 px-4 py-2.5 font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        disabled={missingAge}
+        aria-describedby={missingAge ? "guest-done-hint" : undefined}
+        className="w-full rounded-xl bg-brand-500 px-4 py-2.5 font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 enabled:hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Done
       </button>

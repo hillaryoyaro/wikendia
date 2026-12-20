@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import {
   LISTING_PAGE_SIZE,
   LISTING_SOCIAL_PROOF,
+  PET_FRIENDLY_AMENITY,
   listingHref,
   type ListingSort,
 } from "@/config/listing.config";
@@ -85,6 +86,7 @@ function buildWhere(filters: Omit<ListingFilters, "sort" | "page">): Prisma.List
   if (filters.minPrice != null) and.push({ pricePerNight: { gte: filters.minPrice } });
   if (filters.maxPrice != null) and.push({ pricePerNight: { lte: filters.maxPrice } });
   if (filters.deals) and.push({ listPrice: { not: null } });
+  if (filters.pets) and.push({ amenities: { has: PET_FRIENDLY_AMENITY } });
   if (filters.minRating != null) and.push({ ratingAverage: { gte: filters.minRating } });
   if (filters.featured) and.push({ isFeatured: true });
   if (filters.checkIn && filters.checkOut) and.push(notBooked(filters.checkIn, filters.checkOut));

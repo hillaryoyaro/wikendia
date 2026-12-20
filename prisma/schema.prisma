@@ -166,7 +166,13 @@ model Reservation {
   startDate  DateTime
   endDate    DateTime
   totalPrice Int
-  createdAt  DateTime @default(now())
+
+  // Who is staying. childAges holds one age per child at check-out (0 = under 1).
+  adults    Int     @default(1)
+  childAges Int[]   @default([])
+  hasPets   Boolean @default(false)
+
+  createdAt DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)

@@ -48,6 +48,10 @@ export const LISTING_AMENITY_IDS = LISTING_AMENITIES.map(({ id }) => id);
 export const getAmenityLabel = (id: string) =>
   LISTING_AMENITIES.find((amenity) => amenity.id === id)?.label ?? id;
 
+// The amenity that marks a place as pet friendly. The "pets" search toggle filters on it,
+// and the booking action refuses pets everywhere else.
+export const PET_FRIENDLY_AMENITY = "pets_allowed";
+
 export const LISTING_SORT_IDS = ["newest", "price_asc", "price_desc", "rating"] as const;
 export type ListingSort = (typeof LISTING_SORT_IDS)[number];
 
@@ -76,8 +80,6 @@ export const LISTING_LIMITS = {
 } as const;
 
 export const LISTING_PAGE_SIZE = 12;
-export const MAX_STAY_NIGHTS = 30;
-export const LISTING_TOP_RATED_MIN = 4.5; // minimum average rating to be considered "top rated"
 
 export const LISTING_FORM_KEYS = [
   "title",

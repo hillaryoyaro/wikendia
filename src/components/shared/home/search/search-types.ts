@@ -1,12 +1,10 @@
+
+import { GuestState } from "../guests/guest-state";
+
+export type { GuestState };
+
 export type SearchPanelId = "where" | "when" | "who";
 export type ActiveSearchPanel = SearchPanelId | null;
-
-// Counted fields in the guests panel.
-export type GuestKey = "adults" | "children" | "infants" | "rooms";
-// On/off fields in the guests panel.
-export type GuestToggleKey = "work" | "pets";
-
-export type GuestState = Record<GuestKey, number> & Record<GuestToggleKey, boolean>;
 
 // The URL query the home page and /listings share.
 export type SearchQuery = Partial<
@@ -14,11 +12,10 @@ export type SearchQuery = Partial<
     | "location"
     | "guests"
     | "adults"
-    | "children"
-    | "infants"
+    | "ages"
     | "rooms"
     | "pets"
-    | "work"
+    | "holiday"
     | "checkIn"
     | "checkOut",
     string
