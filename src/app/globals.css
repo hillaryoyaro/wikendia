@@ -1,6 +1,6 @@
 
 @import "tailwindcss";
-@import "react-day-picker/dist/style.css";
+
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -638,6 +638,447 @@ body:has([data-auth-dialog]) [data-slot="dialog-content"] button[data-slot="dial
 }
 
 
+/* =========================================================
+   WIKENDIA CALENDAR — CUSTOM BRAND STYLING
+   ========================================================= */
+
+.wikendia-calendar {
+  --calendar-selected: #17362d;
+  --calendar-selected-text: #ffffff;
+
+  --calendar-range: #dce9e1;
+  --calendar-range-text: #17362d;
+
+  --calendar-today: #d4af37;
+
+  --calendar-hover: #f5f7f5;
+  --calendar-disabled: #d1d5db;
+
+  width: fit-content;
+  color: var(--foreground);
+}
+
+/* Calendar layout */
+
+.wikendia-calendar .rdp-months {
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.wikendia-calendar .rdp-month {
+  width: 100%;
+}
+
+.wikendia-calendar .rdp-month_caption {
+  color: var(--calendar-selected);
+}
+
+.wikendia-calendar .rdp-caption_label {
+  color: var(--calendar-selected);
+  font-weight: 600;
+}
+
+.wikendia-calendar .rdp-weekday {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Navigation buttons */
+
+.wikendia-calendar .wikendia-calendar-nav-button {
+  color: var(--calendar-selected);
+  border-radius: 9999px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.wikendia-calendar .wikendia-calendar-nav-button:hover {
+  background-color: var(--calendar-hover);
+  color: var(--calendar-selected);
+}
+
+/* Base day button */
+
+.wikendia-calendar .wikendia-calendar-day {
+  position: relative;
+  z-index: 1;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 400;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+/* Hover state */
+
+.wikendia-calendar .wikendia-calendar-day:not(:disabled):not(
+    [data-range-start="true"]
+  ):not([data-range-end="true"]):not([data-selected-single="true"]):hover {
+  background-color: var(--calendar-hover);
+  color: var(--calendar-selected);
+}
+
+/* Check-in date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-start="true"] {
+  z-index: 2;
+  border-radius: 9999px;
+  background-color: var(--calendar-selected);
+  color: var(--calendar-selected-text);
+  font-weight: 600;
+}
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-start="true"]:hover {
+  background-color: var(--calendar-selected);
+  color: var(--calendar-selected-text);
+}
+
+/* Check-out date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-end="true"] {
+  z-index: 2;
+  border-radius: 9999px;
+  background-color: var(--calendar-selected);
+  color: var(--calendar-selected-text);
+  font-weight: 600;
+}
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-end="true"]:hover {
+  background-color: var(--calendar-selected);
+  color: var(--calendar-selected-text);
+}
+
+/* Dates between check-in and check-out */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-middle="true"] {
+  border-radius: 0;
+  background-color: var(--calendar-range);
+  color: var(--calendar-range-text);
+}
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-middle="true"]:hover {
+  background-color: var(--calendar-range);
+  color: var(--calendar-range-text);
+}
+
+/* Single selected date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-selected-single="true"] {
+  border-radius: 9999px;
+  background-color: var(--calendar-selected);
+  color: var(--calendar-selected-text);
+  font-weight: 600;
+}
+
+/* Today's date — gold outline */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-today="true"]::after {
+  position: absolute;
+  inset: 3px;
+  z-index: 3;
+  border: 1.5px solid var(--calendar-today);
+  border-radius: 9999px;
+  content: "";
+  pointer-events: none;
+}
+
+/* Outside dates */
+
+.wikendia-calendar .wikendia-calendar-day.rdp-outside {
+  color: var(--muted-foreground);
+  opacity: 0.4;
+}
+
+/* Disabled dates */
+
+.wikendia-calendar .wikendia-calendar-day:disabled {
+  color: var(--calendar-disabled);
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+/* Keyboard focus */
+
+.wikendia-calendar .wikendia-calendar-day:focus-visible {
+  outline: 2px solid var(--calendar-selected);
+  outline-offset: 2px;
+  z-index: 4;
+}
+
+/* Range selection should not hide the keyboard outline */
+
+.wikendia-calendar .wikendia-calendar-day:focus-visible::after {
+  outline: 2px solid var(--calendar-selected);
+  outline-offset: 2px;
+}
+
+/* Mobile sizing */
+
+@media (max-width: 480px) {
+  .wikendia-calendar {
+    width: 100%;
+    padding: 0.5rem;
+  }
+
+  .wikendia-calendar .rdp-months {
+    width: 100%;
+  }
+
+  .wikendia-calendar .rdp-month {
+    width: 100%;
+  }
+
+  .wikendia-calendar .wikendia-calendar-day {
+    min-width: 2rem;
+    height: 2rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .wikendia-calendar .wikendia-calendar-day,
+  .wikendia-calendar .wikendia-calendar-nav-button {
+    transition: none;
+  }
+}
+
+
+
+/* =========================================================
+   WIKENDIA CALENDAR — AIRBNB-STYLE DATE RANGE
+   ========================================================= */
+
+.wikendia-calendar {
+  --calendar-selected: #17362d;
+  --calendar-selected-text: #ffffff;
+  --calendar-range: #dce9e1;
+  --calendar-range-text: #17362d;
+  --calendar-today: #d4af37;
+  --calendar-hover: #f0f5f2;
+  --calendar-disabled: #cfcfcf;
+
+  width: fit-content;
+  max-width: 100%;
+  color: var(--foreground);
+}
+
+/* Calendar layout */
+
+.wikendia-calendar .rdp-months {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.wikendia-calendar .rdp-month {
+  width: 100%;
+}
+
+.wikendia-calendar .rdp-month_caption {
+  color: var(--calendar-selected);
+}
+
+.wikendia-calendar .rdp-caption_label {
+  color: var(--calendar-selected);
+  font-weight: 700;
+}
+
+.wikendia-calendar .rdp-weekday {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Day cells */
+
+.wikendia-calendar .rdp-day {
+  position: relative;
+  height: 2.75rem;
+  padding: 0;
+  text-align: center;
+}
+
+/* Base date button */
+
+.wikendia-calendar .wikendia-calendar-day {
+  position: relative;
+  z-index: 1;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 400;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+/* Hover */
+
+.wikendia-calendar .wikendia-calendar-day:not(:disabled):hover {
+  background-color: var(--calendar-hover);
+  color: var(--calendar-selected);
+}
+
+/* Range background on the date cells */
+
+.wikendia-calendar .rdp-range_middle {
+  background-color: var(--calendar-range);
+}
+
+/* Check-in and check-out cells */
+
+.wikendia-calendar .rdp-range_start,
+.wikendia-calendar .rdp-range_end {
+  background: transparent;
+}
+
+/* Selected start date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-start="true"] {
+  z-index: 3;
+  border-radius: 9999px;
+  background-color: var(--calendar-selected) !important;
+  color: var(--calendar-selected-text) !important;
+  font-weight: 700;
+}
+
+/* Selected end date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-end="true"] {
+  z-index: 3;
+  border-radius: 9999px;
+  background-color: var(--calendar-selected) !important;
+  color: var(--calendar-selected-text) !important;
+  font-weight: 700;
+}
+
+/* Dates between start and end */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-range-middle="true"] {
+  border-radius: 0;
+  background-color: var(--calendar-range) !important;
+  color: var(--calendar-range-text) !important;
+}
+
+/* Selected single date */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-selected-single="true"] {
+  border-radius: 9999px;
+  background-color: var(--calendar-selected) !important;
+  color: var(--calendar-selected-text) !important;
+  font-weight: 700;
+}
+
+/* Today */
+
+.wikendia-calendar
+  .wikendia-calendar-day[data-today="true"]:not([data-range-start="true"]):not([data-range-end="true"]) {
+  box-shadow: inset 0 0 0 1.5px var(--calendar-today);
+  font-weight: 700;
+}
+
+/* Outside dates */
+
+.wikendia-calendar
+  .rdp-outside
+  .wikendia-calendar-day {
+  color: var(--muted-foreground);
+  opacity: 0.4;
+}
+
+/* Disabled dates */
+
+.wikendia-calendar
+  .wikendia-calendar-day:disabled {
+  color: var(--calendar-disabled);
+  cursor: not-allowed;
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+/* Navigation */
+
+.wikendia-calendar .wikendia-calendar-nav-button {
+  color: var(--calendar-selected);
+  border-radius: 9999px;
+}
+
+.wikendia-calendar .wikendia-calendar-nav-button:hover {
+  background-color: var(--calendar-hover);
+}
+
+/* Keyboard focus */
+
+.wikendia-calendar
+  .wikendia-calendar-day:focus-visible {
+  z-index: 5;
+  outline: 2px solid var(--calendar-today);
+  outline-offset: 2px;
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+  .wikendia-calendar {
+    width: 100%;
+    padding: 0.5rem;
+  }
+
+  .wikendia-calendar .rdp-months {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .wikendia-calendar .rdp-month {
+    width: 100%;
+  }
+
+  .wikendia-calendar .wikendia-calendar-day {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .wikendia-calendar .wikendia-calendar-day,
+  .wikendia-calendar .wikendia-calendar-nav-button {
+    transition: none;
+  }
+}
 
 
 /* =========================================================

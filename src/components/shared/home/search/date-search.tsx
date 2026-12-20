@@ -1,3 +1,4 @@
+
 "use client";
 
 import { isSameDay, startOfToday } from "date-fns";
@@ -14,20 +15,42 @@ import { useMediaQuery } from "./use-media-query";
 interface DateSearchProps extends PanelControl {
   range: DateRange | undefined;
   onChange: (range: DateRange | undefined) => void;
-  onNext?: () => void; // opens the next panel once a full range is chosen
 }
 
-export function DateSearch({ range, onChange, onNext, open, onOpen, onClose }: DateSearchProps) {
+export function DateSearch({
+  range,
+  onChange,
+  open,
+  onOpen,
+  onClose,
+}: DateSearchProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const panelId = searchPanelId("when");
 
+  const hasSelectedDate = Boolean(range?.from);
+
   const handleSelect = (next: DateRange | undefined) => {
-    // Same-day check-in and check-out is not a stay: keep waiting for the check-out.
+    // Prevent selecting the same day for check-in and checkout.
     const value: DateRange | undefined =
-      next?.from && next.to && isSameDay(next.from, next.to) ? { from: next.from } : next;
+      next?.from && next.to && isSameDay(next.from, next.to)
+        ? { from: next.from }
+        : next;
 
     onChange(value);
-    if (value?.from && value.to) onNext?.();
+
+    // Keep the calendar open after selecting dates.
+    // The user decides when to close it.
+  };
+
+  const handleClear = () => {
+    onChange(undefined);
+  };
+
+  const handleDone = () => {
+    // Done becomes active once at least one date is selected.
+    if (hasSelectedDate) {
+      onClose();
+    }
   };
 
   return (
@@ -35,10 +58,11 @@ export function DateSearch({ range, onChange, onNext, open, onOpen, onClose }: D
       <SearchItem
         title="When"
         value={getDateLabel(range)}
-        filled={!!range?.from}
+        filled={hasSelectedDate}
         open={open}
         controls={panelId}
         onClick={open ? onClose : onOpen}
+        onClear={handleClear}
       />
 
       {open && (
@@ -47,17 +71,43 @@ export function DateSearch({ range, onChange, onNext, open, onOpen, onClose }: D
           label="Choose dates"
           className="md:w-max md:max-w-[calc(100vw-2rem)]"
         >
-          <div className="flex justify-center">
-            <Calendar
-              mode="range"
-              selected={range}
-              onSelect={handleSelect}
-              defaultMonth={range?.from}
-              numberOfMonths={isDesktop ? 2 : 1}
-              disabled={{ before: startOfToday() }}
-              // Forces the two months side by side, whatever the default layout is.
-              classNames={{ months: "relative flex flex-row gap-8" }}
-            />
+          <div className="flex flex-col gap-4">
+            {/* Calendar */}
+            <div className="flex justify-center">
+              <Calendar
+                mode="range"
+                selected={range}
+                onSelect={handleSelect}
+                defaultMonth={range?.from}
+                numberOfMonths={isDesktop ? 2 : 1}
+                min={1}
+                disabled={{ before: startOfToday() }}
+                classNames={{
+                  months: "relative flex flex-row gap-8",
+                }}
+              />
+            </div>
+
+            {/* Calendar actions */}
+            <div className="flex items-center justify-between border-t border-ink-100 pt-4">
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={!hasSelectedDate}
+                className="text-sm font-medium text-ink-600 underline underline-offset-4 transition hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Clear dates
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDone}
+                disabled={!hasSelectedDate}
+                className="rounded-full bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </SearchPanel>
       )}
