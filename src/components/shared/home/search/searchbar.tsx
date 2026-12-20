@@ -14,7 +14,7 @@ import type { DateRange } from "react-day-picker";
 
 import { hasMissingAges } from "@/features/reservations/domain/guests";
 import { DateSearch } from "./date-search";
-import { focusFirstMissingAge, GuestSearch } from "./guest-search";
+import { focusFirstMissingAge, GuestSearch } from "../guests/guest-search";
 import { LocationSearch } from "./location-search";
 import { SearchButton } from "./search-button";
 import { SEARCH_ROUTE } from "./search-constants";

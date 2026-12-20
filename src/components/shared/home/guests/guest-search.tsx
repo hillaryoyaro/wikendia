@@ -13,6 +13,7 @@ import { SearchItem } from "../search/search-item";
 import { SearchPanel } from "../search/search-panel";
 import type { PanelControl } from "../search/search-types";
 
+
 // Moves focus to the first child whose age is still empty.
 // Returns false when no missing age is found.
 export function focusFirstMissingAge(childAges: GuestState["childAges"]) {

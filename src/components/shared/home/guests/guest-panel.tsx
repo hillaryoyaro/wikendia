@@ -6,7 +6,7 @@ import { GuestFields } from "@/components/shared/home/guests/guest-fields";
 import type { GuestState } from "@/components/shared/home/guests/guest-state";
 import { SUPPORT_HREF } from "@/config/navigation.config";
 import { hasMissingAges } from "@/features/reservations/domain/guests";
-import { GUEST_FIELDS_ID } from "./search-constants";
+import { GUEST_FIELDS_ID } from "../search/search-constants";
 
 interface GuestPanelProps {
   guests: GuestState;

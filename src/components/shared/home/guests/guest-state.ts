@@ -22,7 +22,7 @@ export type GuestToggleKey = "holiday" | "pets";
 export type GuestState = GuestParty & { rooms: number; holiday: boolean };
 
 export const DEFAULT_GUESTS: GuestState = {
-  adults: 2,
+  adults: 1,
   childAges: [],
   rooms: 1,
   pets: false,
